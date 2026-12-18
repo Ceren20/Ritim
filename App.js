@@ -1,20 +1,10 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
-
-export default function App() {
+import{SQLiteProvider} from 'expo-sqlite';
+import AppNavigator from './src/navigation/AppNavigator';
+import { veritabaniHazirla } from './database/database';
+ export default function App(){
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+     <SQLiteProvider databaseName="ritim.db" onInit={veritabaniHazirla}>{/*veritabanı acılınca sqlite bize fonksiyonu çağıracak */}
+       <AppNavigator />
+    </SQLiteProvider>
   );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
+ }
