@@ -1,43 +1,92 @@
-import { useState } from 'react';
-import {View,Text,StyleSheet,Pressable} from 'react-native'
-export default function HomeScreen({route}){
-    const [okunan,setOkunan]=useState(92);
-    const toplam=184;
-    const yüzde=(okunan/toplam)*100;
-    function okumaEkle(){
-        if (okunan + 10 > toplam) {
-         setOkunan(toplam);
-        return;
-}
-setOkunan(okunan + 10);
-        
-    }
+import { useState,useCallback} from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useSQLiteContext } from 'expo-sqlite';
+import {View,Text,StyleSheet,Pressable} from 'react-native';
+import {bugunCalisilanDakika} from '../../database/calisma';
+import { bugunOkunanSayfa, kitaplariGetir } from '../../database/okuma';
+
+export default function HomeScreen({route,navigation}){
+    const db=useSQLiteContext();
+    const [okunanSayfa,setOkunanSayfa]=useState(0);
+    const[calisilanDakika,setCalisilanDakika]=useState(0);
+    const[devamEden,setDevamEden]=useState(null);
+    useFocusEffect(
+        useCallback(() =>{
+            async function verileriYukle(){
+                const sayfa=await bugunOkunanSayfa(db);
+                setOkunanSayfa(sayfa);
+                const dakika=await bugunCalisilanDakika(db);
+                setCalisilanDakika(dakika);
+                const kitaplar=await kitaplariGetir(db);
+                const okunuyor=kitaplar.find(k=> k.durum ==='okunuyor');
+                setDevamEden(okunuyor ?? null);
+
+            }
+            verileriYukle();
+         },[db])
+     );
+    
+ 
     return(
         <View style={styles.container}>
         <Text style={styles.title}>Merhaba, {route.params.ad}</Text>
         <Text style={styles.subtitle} >Bugünkü ritmin </Text>
+        <Text style={styles.sectionTitle}>BUGÜN</Text>
         <View style={styles.row}>
             <View style={styles.card}>
-                <Text style={styles.number}>24</Text>
+                <Text style={styles.number}>{okunanSayfa}</Text>
                 <Text style={styles.label}>sayfa okundu</Text>
             </View>
         <View style={styles.card}>
-                <Text style={styles.number}>45</Text>
+                <Text style={styles.number}>{calisilanDakika}</Text>
                 <Text style={styles.label}>dakika çalışıldı</Text>
         </View>
         </View>
-             <View style ={styles.bookCard}>
-                <Text style={styles.label}>Devam eden kitap</Text>
-                <Text style={styles.bookTitle}>Simyacı</Text>
-                <View style={styles.barBackground}>
-                    <View style={[styles.barFill,{width:`${yüzde}%`}]}></View>
+             <Text style={styles.sectionTitle}>DEVAM EDEN KİTAP</Text>
+             {devamEden ? (
+                <View style={styles.bookCard}>
+                    <Text style={styles.bookTitle}>{devamEden.ad}</Text>
+                    <View style={styles.barBackground}>
+                        <View style={[styles.barFill,{width:`${(devamEden.okunan /devamEden.toplam_sayfa)*100}%`}]}></View>
+                    </View>
+                    
+                    <Text style={styles.label}>{devamEden.okunan}/{devamEden.toplam_sayfa}</Text>
+                    </View>
+                ) : (
+                    <View style={styles.bookCard}>
+                        <Text style={styles.bookTitle}>Henüz okuduğun bir kitap yok</Text>
+                        <Text style={styles.label}>Okuma sayfasından ekleyebilirsin</Text>
+
+
+                    </View>
+
+                )}
+                <Text style={styles.sectionTitle}>NE YAPMAK İSTERSİN?</Text>
+               <Pressable style={styles.navCard} onPress={()=>navigation.navigate('Reading')}>
+                <Text style={styles.navIcon}>📖</Text>
+                <View style={styles.navTextBox}>
+                    <Text style={styles.navTitle}>Okuma</Text>
+                    <Text style={styles.navSubtitle}>Kitap ekle, sayfa kaydet</Text>
                 </View>
-                <Text style={styles.label}>{okunan}/{toplam}</Text>
-             </View>
-             <Pressable style={styles.button} onPress={okumaEkle}>
-                <Text style={styles.buttonText}>Okuma ekle</Text>
+                <Text style={styles.navArrow}>→</Text>
+                </Pressable>
+                  <Pressable style={[styles.navCard,{backgroundColor:'#059669'}]} onPress={()=>navigation.navigate('Study')}>
+                <Text style={styles.navIcon}>🎯</Text>
+                <View style={styles.navTextBox}>
+                    <Text style={styles.navTitle}>Çalışma</Text>
+                    <Text style={styles.navSubtitle}>Hedef belirle,ders ekle</Text>
+                </View>
+                <Text style={styles.navArrow}>→</Text>
              </Pressable>
         </View>
+
+
+
+
+
+
+
+             
  
         
         
@@ -66,7 +115,7 @@ const styles = StyleSheet.create({
    row:{
     flexDirection:'row',
     gap:12,
-    marginTop:24,
+    marginTop:0,
 
    },
    card:{
@@ -90,7 +139,7 @@ const styles = StyleSheet.create({
     backgroundColor:'#EEF2FF',
     borderRadius: 12,
     padding: 16,
-    marginTop: 12,
+    marginTop: 0,
     
    },
    bookTitle:{
@@ -121,5 +170,42 @@ const styles = StyleSheet.create({
         textAlign:'center',
 
     },
+     sectionTitle:{
+    fontSize:13,
+    fontWeight:'600',
+    color:'grey',
+    letterSpacing:1,
+    marginTop:28,
+    marginBottom:12,
+   },
+   navCard:{
+    flexDirection:'row',
+    alignItems:'center',
+    backgroundColor:'#4F46E5',
+    borderRadius:16,
+    padding:20,
+    marginBottom:12,
+   },
+   navIcon:{
+    fontSize:32,
+    marginRight:16,
+   },
+   navTextBox:{
+    flex:1,
+   },
+   navTitle:{
+    fontSize:18,
+    fontWeight:'bold',
+    color:'white',
+   },
+   navSubtitle:{
+    color:'white',
+    opacity:0.8,
+    marginTop:2,
+   },
+   navArrow:{
+    fontSize:24,
+    color:'white',
+   },
 
 });

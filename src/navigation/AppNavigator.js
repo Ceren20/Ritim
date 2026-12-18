@@ -3,6 +3,8 @@ import { createNativeStackNavigator} from '@react-navigation/native-stack';
 import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
+import StudyScreen from '../screens/StudyScreen';
+import ReadingScreen from '../screens/ReadingScreen';
 
 const Stack=createNativeStackNavigator();
 export default function AppNavigator(){
@@ -12,6 +14,8 @@ export default function AppNavigator(){
          <Stack.Screen name = "Login" component={LoginScreen} />
          <Stack.Screen name = "Register" component={RegisterScreen} />
          <Stack.Screen name = "Home" component={HomeScreen} />
+         <Stack.Screen name = "Study" component={StudyScreen} />
+         <Stack.Screen name = "Reading" component={ReadingScreen} />
          
          
          </Stack.Navigator>
