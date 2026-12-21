@@ -107,13 +107,21 @@ Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; 
 - **7B:** ✅ (2026-12-21, emülatörde kaydetti; FlatList kısmı kullanıcının isteğiyle hazır verildi) Derse dokununca seç, "kaç dakika çalıştın" + Kaydet (`calismaEkle`), 6C gibi.
   State'ler `seciliDersId`, `dakikaGirdi`, `dakikaHata`; dakika 1-1440 arası tam sayı olmalı.
   Deneme: ana sayfadaki "BUGÜN" dakika kartı kaydedilen dakika kadar artmalı.
-- **7C:** 🔨 Günlük hedef (dakika ve sayfa): `bugunHedefGetir` / `hedefKaydet`; ana sayfada hedefe göre gösterim.
-- **7D:** Öğrenci türü seçimi ve hazır ders listesi (aşağıda "Sıradakiler"deki plan).
+- **7C:** ✅ (2026-12-21) Günlük hedef (dakika ve sayfa): `bugunHedefGetir` / `hedefKaydet`; ana sayfada hedefe göre gösterim.
+  - **7C-1:** ✅ (2026-12-21, emülatörde denendi; düzeltilmiş `hedefiKaydet`, mesaj/buton ve stiller kullanıcının
+    isteğiyle hazır verildi) Çalışma sayfasının üstünde "BUGÜNKÜ HEDEFİN" formu: dakika ve sayfa, ikisi de dolu,
+    0 = hedef yok. Açılışta `hedefiYukle` kayıtlı hedefi kutulara doldurur.
+  - **7C-2:** ✅ (kod kullanıcının isteğiyle hazır verildi) `HomeScreen.js`: `hedef` state'i, `verileriYukle` içinde `bugunHedefGetir`; hedef > 0 ise
+    kartta "45 / 60" ve küçük ilerleme çubuğu (`Math.min(..., 100)`).
+- **7D:** 🔨 Öğrenci türü seçimi ve hazır ders listesi (aşağıda "Sıradakiler"deki plan).
+  Kararlar (2026-12-21): seçim Çalışma sayfasında, ders listesi boşken çıkar; tür veritabanına
+  **kaydedilmez**, sadece dersleri doldurur, yani göç (sürüm 3) gerekmiyor. İlk kapsam dar: ortaokul 5-8,
+  Anadolu lisesi 9-12, LGS, TYT, AYT (Sayısal, Eşit Ağırlık, Sözel, Dil); diğer lise türleri sonra.
 
 ## Sıradakiler 📋
 - **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
-    `kullanicilar`'a yeni sütun (göç sürüm 3, çünkü 2'yi 9A kullandı; `ALTER TABLE ... ADD COLUMN`).
+    Tür kaydedilmiyor (2026-12-21 kararı). İleride kaydedilirse göç sürüm 3 olmalı (2'yi 9A kullandı).
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.

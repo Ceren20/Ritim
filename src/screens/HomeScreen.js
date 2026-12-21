@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
-import { bugunCalisilanDakika } from '../../database/calisma';
+import { bugunCalisilanDakika, bugunHedefGetir } from '../../database/calisma';
 import { bugunOkunanSayfa, kitaplariGetir } from '../../database/okuma';
 import { oturumKapat } from '../../database/kullanici';
 
@@ -11,6 +11,7 @@ export default function HomeScreen({ route, navigation }) {
     const [okunanSayfa, setOkunanSayfa] = useState(0);
     const [calisilanDakika, setCalisilanDakika] = useState(0);
     const [devamEden, setDevamEden] = useState(null);
+    const [hedef, setHedef] = useState(null);
     useFocusEffect(
         useCallback(() => {
             async function verileriYukle() {
@@ -18,6 +19,8 @@ export default function HomeScreen({ route, navigation }) {
                 setOkunanSayfa(sayfa);
                 const dakika = await bugunCalisilanDakika(db);
                 setCalisilanDakika(dakika);
+                const bugunHedef = await bugunHedefGetir(db);
+                setHedef(bugunHedef);
                 const kitaplar = await kitaplariGetir(db);
                 const okunuyor = kitaplar.find(k => k.durum === 'okunuyor');
                 setDevamEden(okunuyor ?? null);
@@ -45,12 +48,32 @@ export default function HomeScreen({ route, navigation }) {
             <Text style={styles.sectionTitle}>BUGÜN</Text>
             <View style={styles.row}>
                 <View style={styles.card}>
-                    <Text style={styles.number}>{okunanSayfa}</Text>
+                    <Text style={styles.number}>
+                        {okunanSayfa}
+                        {hedef && hedef.hedef_sayfa > 0 && (
+                            <Text style={styles.hedefYazi}> / {hedef.hedef_sayfa}</Text>
+                        )}
+                    </Text>
                     <Text style={styles.label}>sayfa okundu</Text>
+                    {hedef && hedef.hedef_sayfa > 0 && (
+                        <View style={styles.barBackground}>
+                            <View style={[styles.barFill, { width: `${Math.min((okunanSayfa / hedef.hedef_sayfa) * 100, 100)}%` }]} />
+                        </View>
+                    )}
                 </View>
                 <View style={styles.card}>
-                    <Text style={styles.number}>{calisilanDakika}</Text>
+                    <Text style={styles.number}>
+                        {calisilanDakika}
+                        {hedef && hedef.hedef_dakika > 0 && (
+                            <Text style={styles.hedefYazi}> / {hedef.hedef_dakika}</Text>
+                        )}
+                    </Text>
                     <Text style={styles.label}>dakika çalışıldı</Text>
+                    {hedef && hedef.hedef_dakika > 0 && (
+                        <View style={styles.barBackground}>
+                            <View style={[styles.barFill, { width: `${Math.min((calisilanDakika / hedef.hedef_dakika) * 100, 100)}%` }]} />
+                        </View>
+                    )}
                 </View>
             </View>
             <Text style={styles.sectionTitle}>DEVAM EDEN KİTAP</Text>
@@ -221,6 +244,12 @@ const styles = StyleSheet.create({
     navArrow: {
         fontSize: 24,
         color: 'white',
+    },
+    hedefYazi: {
+        fontSize: 16,
+        color: 'grey',
+        fontWeight: 'normal',
+
     },
 
 });
