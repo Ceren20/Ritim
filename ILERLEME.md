@@ -44,12 +44,13 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
   - Giriş ve kayıt başarılı olunca `oturumAc`; `LoginScreen.js` açılışta `useEffect` + `oturumGetir` ile kontrol ediyor.
   - Ana sayfada "Çıkış Yap." butonu: `oturumKapat` + `navigation.reset` ile giriş ekranı.
 
-**8 tamamen bitti.** 👈 **KALDIĞIMIZ YER (2026-12-21):** sırada commit, sonra 6A'ya dönüş.
+**8 tamamen bitti.** Commit `3f73957` ile GitHub'a gönderildi (2026-12-21).
+Sonra 6A bitti; **şu an 6B (kitap listesi) yapılıyor**, aşağıda "6B" başlığına bak.
 
 ### Çalışma şekli
 - Kodu kullanıcı kendisi yazıyor: adımlar tarif ediliyor, sonra dosya okunup kontrol ediliyor.
 - Şifre şimdilik salt'sız SHA-256 hash olarak saklanıyor (`sifre_hash`); salt ileride eklenecek.
-- Henüz commit yapılmadı (ReadingScreen, RegisterScreen, LoginScreen, database, kullanici.js, ILERLEME.md).
+- Son commit: `3f73957` (giriş, kayıt, oturum, 6A formu). `RegisterScreen.js`'teki gereksiz `setEmail('')` ileride temizlenecek.
 
 ### Emülatör notları
 - Expo'yu `npx expo start --localhost` ile başlat. Expo Go'nun yerel ağ izni kapalı, `--localhost`
@@ -65,11 +66,24 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
 
 ### 6A: Kitap ekleme formu (`src/screens/ReadingScreen.js`)
 - Form, hata mesajları ve "Kitap ekle" butonu yazıldı.
-- Dört denemenin sonucu henüz yazılmadı, dönünce önce bunlar denenecek.
+- Deneme 4 (doğru doldurma) ✅ 2026-12-21: kitap eklendi, ana sayfada "DEVAM EDEN KİTAP"ta göründü.
+- Deneme 1-3 (boş form, sadece ad, sayfa sayısına harf/0) emülatörde denenmedi; kullanıcı devam etmek istedi.
+  Kod okunarak kontrol edildi: üçü de hata mesajı veriyor (`Number('')` = 0 olduğu için boş sayfa da yakalanıyor).
+- **6A bitti sayıldı (2026-12-21).**
+
+### 6B: Kitap listesi ✅ (2026-12-21, emülatörde çalıştı)
+- **6B-1:** ✅ `ReadingScreen.js`'te `liste` state'i, `listeyiYukle` (`kitaplariGetir`), açılışta
+  `useEffect` ile ve kitap eklenince tekrar çağırma.
+- **6B-2:** ✅ Butonun altına `FlatList` (ad, yazar, okunan/toplam_sayfa), boşsa `ListEmptyComponent`.
+  FlatList kodu kullanıcının isteğiyle hazır verildi ve açıklandı.
+
+### 6C: Kitaba okunan sayfa kaydetme ✅ (2026-12-21; emülatörde 55 sayfa kaydedildi, ana sayfada 55 ve 55/350 göründü)
+**6 tamamen bitti** ve commit edildi. 👈 **KALDIĞIMIZ YER:** 7 (Çalışma sayfası).
+- Plan: Karta dokununca kitap seçilir; seçili kartın içinde "kaç sayfa okudun" kutusu ve "Kaydet" butonu çıkar.
+- **6C-1:** ✅ `seciliKitapId` state'i; kartı `Pressable` yap, dokununca seç;
+  seçili karta kenarlık; `FlatList`'e `extraData={seciliKitapId}` (yoksa seçim değişince liste yenilenmez).
+- **6C-2:** ✅ Seçili kartta `TextInput` + "Kaydet"; `sayfaKaydet`: doğrula, `okumaEkle`, `listeyiYukle`, temizle.
 
 ## Sıradakiler 📋
-- **6B:** Okuma sayfasında kitap listesi (`FlatList` + `kitaplariGetir`)
-- **6C:** Kitaba okunan sayfa kaydetme (`okumaEkle`)
 - **7:** Çalışma sayfası: günlük hedef (`hedefKaydet` / `bugunHedefGetir`), ders ekleme
   (`dersEkle` / `dersleriGetir`), çalışma kaydı (`calismaEkle`)
-- Küçük düzeltme: HomeScreen'deki "belirle,ders" yazısını "belirle, ders" yap.

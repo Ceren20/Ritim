@@ -86,12 +86,12 @@ export default function HomeScreen({ route, navigation }) {
                 <Text style={styles.navIcon}>🎯</Text>
                 <View style={styles.navTextBox}>
                     <Text style={styles.navTitle}>Çalışma</Text>
-                    <Text style={styles.navSubtitle}>Hedef belirle,ders ekle</Text>
+                    <Text style={styles.navSubtitle}>Hedef belirle, ders ekle</Text>
                 </View>
                 <Text style={styles.navArrow}>→</Text>
             </Pressable>
             <Pressable style={styles.button} onPress={cikisYap}>
-                <Text style={styles.buttonText}>Çıkış Yap.</Text>
+                <Text style={styles.buttonText}>Çıkış Yap</Text>
             </Pressable>
         </View>
 
