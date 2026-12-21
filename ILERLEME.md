@@ -45,7 +45,7 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
   - Ana sayfada "Çıkış Yap." butonu: `oturumKapat` + `navigation.reset` ile giriş ekranı.
 
 **8 tamamen bitti.** Commit `3f73957` ile GitHub'a gönderildi (2026-12-21).
-Sonra 6A bitti; **şu an 6B (kitap listesi) yapılıyor**, aşağıda "6B" başlığına bak.
+Sonra 6 ve 9 bitti; **şu an 7 yapılıyor**, aşağıda "7" başlığına bak.
 
 ### Çalışma şekli
 - Kodu kullanıcı kendisi yazıyor: adımlar tarif ediliyor, sonra dosya okunup kontrol ediliyor.
@@ -55,6 +55,8 @@ Sonra 6A bitti; **şu an 6B (kitap listesi) yapılıyor**, aşağıda "6B" başl
 ### Emülatör notları
 - Expo'yu `npx expo start --localhost` ile başlat. Expo Go'nun yerel ağ izni kapalı, `--localhost`
   olmadan "Packager is not running" hatası çıkıyor.
+- Expo Go "Something went wrong" derse (2026-12-21'de oldu): emülatörün 8081 yönlendirmesi kaybolmuştur.
+  `& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8081 tcp:8081` çalıştır, sonra Expo'da `a`.
 - Hızlı açmak için: `& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Medium_Phone_API_37.0 -gpu host`
   (ekran kartıyla çizer, işlemci kullanımı %73'ten %17'ye düştü). Bunu kalıcı yapmak için
   `config.ini` içinde `hw.gpu.mode` ayarı değiştirilebilir, kullanıcı henüz karar vermedi.
@@ -84,7 +86,7 @@ Sonra 6A bitti; **şu an 6B (kitap listesi) yapılıyor**, aşağıda "6B" başl
   seçili karta kenarlık; `FlatList`'e `extraData={seciliKitapId}` (yoksa seçim değişince liste yenilenmez).
 - **6C-2:** ✅ Seçili kartta `TextInput` + "Kaydet"; `sayfaKaydet`: doğrula, `okumaEkle`, `listeyiYukle`, temizle.
 
-### 9: Tabloları kullanıcıya bağlamak 👈 **KALDIĞIMIZ YER (2026-12-21, 7'nin önüne alındı)**
+### 9: Tabloları kullanıcıya bağlamak ✅ (2026-12-21, emülatörde dört deneme de tuttu)
 Sorun: `kitaplar`, `dersler`, `gunluk_hedefler` hangi kullanıcıya ait belli değil; aynı telefondaki iki hesap
 birbirinin verisini görüyor, `dersler.ad` UNIQUE olduğu için iki kişi aynı dersi ekleyemiyor.
 Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; ekranlar değişmiyor.
@@ -94,18 +96,24 @@ Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; 
   9A ile 9B arasında kitap eklemek hata verir, bu beklenen durum.
 - **9B:** ✅ (node:sqlite ile iki kullanıcıyla denendi) `okuma.js` sorguları: ekleme `kullanici_id` ile, okuma ve toplamlar giriş yapana göre filtreli.
 - **9C:** ✅ (node:sqlite ile iki kullanıcıyla denendi) `calisma.js` sorguları aynı şekilde.
-- **Deneme (şimdi, emülatörde) 👈 DÖNÜNCE BURADAN BAŞLA:** Kod bitti ve commit edildi, emülatörde henüz denenmedi.
-  1. Expo terminalinde `r` (uygulama kapalıysa `a`). Göç açılışta çalışır, eski deneme kitapları silinir.
-  2. Ana sayfa 0 sayfa ve "Henüz okuduğun bir kitap yok" göstermeli.
-  3. Kitap ekle ve sayfa kaydet, sonra çıkış yap.
-  4. Başka bir hesapla gir: o kitap görünmemeli. İlk hesaba dönünce kitap geri gelmeli.
-  Sonra 7'ye geç.
+- **Deneme** ✅ (2026-12-21): göç eski kitapları sildi, kitap ve sayfa kaydı çalıştı, ikinci hesap
+  ilk hesabın kitabını görmedi, ilk hesaba dönünce kitap geri geldi.
+
+### 7: Çalışma sayfası (`src/screens/StudyScreen.js`) 👈 **KALDIĞIMIZ YER (2026-12-21)**
+Önce sayfa elle kullanılabilir hale gelecek, hazır ders listesi en sona kaldı.
+- **7A:** ✅ (2026-12-21, emülatörde dört deneme de tuttu) Ders ekleme formu + ders listesi
+  (`dersEkle` / `dersleriGetir`); aynı ders tekrar eklenince "Bu ders zaten var."
+  `useEffect` ve `FlatList` kullanıcının isteğiyle hazır verildi.
+- **7B:** ✅ (2026-12-21, emülatörde kaydetti; FlatList kısmı kullanıcının isteğiyle hazır verildi) Derse dokununca seç, "kaç dakika çalıştın" + Kaydet (`calismaEkle`), 6C gibi.
+  State'ler `seciliDersId`, `dakikaGirdi`, `dakikaHata`; dakika 1-1440 arası tam sayı olmalı.
+  Deneme: ana sayfadaki "BUGÜN" dakika kartı kaydedilen dakika kadar artmalı.
+- **7C:** 🔨 Günlük hedef (dakika ve sayfa): `bugunHedefGetir` / `hedefKaydet`; ana sayfada hedefe göre gösterim.
+- **7D:** Öğrenci türü seçimi ve hazır ders listesi (aşağıda "Sıradakiler"deki plan).
 
 ## Sıradakiler 📋
-- **7:** Çalışma sayfası: günlük hedef (`hedefKaydet` / `bugunHedefGetir`), ders ekleme
-  (`dersEkle` / `dersleriGetir`), çalışma kaydı (`calismaEkle`).
+- **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
-    `kullanicilar`'a yeni sütun (göç sürüm 2, `ALTER TABLE ... ADD COLUMN`).
+    `kullanicilar`'a yeni sütun (göç sürüm 3, çünkü 2'yi 9A kullandı; `ALTER TABLE ... ADD COLUMN`).
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
