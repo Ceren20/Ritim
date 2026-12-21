@@ -78,12 +78,35 @@ Sonra 6A bitti; **şu an 6B (kitap listesi) yapılıyor**, aşağıda "6B" başl
   FlatList kodu kullanıcının isteğiyle hazır verildi ve açıklandı.
 
 ### 6C: Kitaba okunan sayfa kaydetme ✅ (2026-12-21; emülatörde 55 sayfa kaydedildi, ana sayfada 55 ve 55/350 göründü)
-**6 tamamen bitti** ve commit edildi. 👈 **KALDIĞIMIZ YER:** 7 (Çalışma sayfası).
+**6 tamamen bitti** ve commit edildi (`73ffaa0`).
 - Plan: Karta dokununca kitap seçilir; seçili kartın içinde "kaç sayfa okudun" kutusu ve "Kaydet" butonu çıkar.
 - **6C-1:** ✅ `seciliKitapId` state'i; kartı `Pressable` yap, dokununca seç;
   seçili karta kenarlık; `FlatList`'e `extraData={seciliKitapId}` (yoksa seçim değişince liste yenilenmez).
 - **6C-2:** ✅ Seçili kartta `TextInput` + "Kaydet"; `sayfaKaydet`: doğrula, `okumaEkle`, `listeyiYukle`, temizle.
 
+### 9: Tabloları kullanıcıya bağlamak 👈 **KALDIĞIMIZ YER (2026-12-21, 7'nin önüne alındı)**
+Sorun: `kitaplar`, `dersler`, `gunluk_hedefler` hangi kullanıcıya ait belli değil; aynı telefondaki iki hesap
+birbirinin verisini görüyor, `dersler.ad` UNIQUE olduğu için iki kişi aynı dersi ekleyemiyor.
+Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; ekranlar değişmiyor.
+- **9A:** ✅ (node:sqlite ile denendi) `database.js`: `PRAGMA user_version` ile göç (sürüm < 2 ise; ilk hali hatalı çalışmış olabileceği için 2'ye çıkarıldı; kitap/ders/hedef/kayıt tablolarını
+  sil; hesaplar ve oturum kalıyor), sonra `kitaplar`, `dersler` (`UNIQUE(kullanici_id, ad)`),
+  `gunluk_hedefler` (`PRIMARY KEY(kullanici_id, tarih)`) tablolarına `kullanici_id`.
+  9A ile 9B arasında kitap eklemek hata verir, bu beklenen durum.
+- **9B:** ✅ (node:sqlite ile iki kullanıcıyla denendi) `okuma.js` sorguları: ekleme `kullanici_id` ile, okuma ve toplamlar giriş yapana göre filtreli.
+- **9C:** ✅ (node:sqlite ile iki kullanıcıyla denendi) `calisma.js` sorguları aynı şekilde.
+- **Deneme (şimdi, emülatörde) 👈 DÖNÜNCE BURADAN BAŞLA:** Kod bitti ve commit edildi, emülatörde henüz denenmedi.
+  1. Expo terminalinde `r` (uygulama kapalıysa `a`). Göç açılışta çalışır, eski deneme kitapları silinir.
+  2. Ana sayfa 0 sayfa ve "Henüz okuduğun bir kitap yok" göstermeli.
+  3. Kitap ekle ve sayfa kaydet, sonra çıkış yap.
+  4. Başka bir hesapla gir: o kitap görünmemeli. İlk hesaba dönünce kitap geri gelmeli.
+  Sonra 7'ye geç.
+
 ## Sıradakiler 📋
 - **7:** Çalışma sayfası: günlük hedef (`hedefKaydet` / `bugunHedefGetir`), ders ekleme
-  (`dersEkle` / `dersleriGetir`), çalışma kaydı (`calismaEkle`)
+  (`dersEkle` / `dersleriGetir`), çalışma kaydı (`calismaEkle`).
+  - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
+    `kullanicilar`'a yeni sütun (göç sürüm 2, `ALTER TABLE ... ADD COLUMN`).
+  - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
+    Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
+    ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
+- **Open Library ile kitap arama:** Kitap adı yazınca yazar ve sayfa sayısı önceden dolar, öğrenci düzeltebilir.

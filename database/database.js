@@ -1,9 +1,21 @@
 export async function veritabaniHazirla(db) {
+  const surum = await db.getFirstAsync('PRAGMA user_version');
+  if (surum.user_version < 2) {
+    await db.execAsync(`
+      DROP TABLE IF EXISTS okuma_kayitlari;
+      DROP TABLE IF EXISTS calisma_kayitlari;
+      DROP TABLE IF EXISTS kitaplar;
+      DROP TABLE IF EXISTS dersler;
+      DROP TABLE IF EXISTS gunluk_hedefler;
+      PRAGMA user_version = 2;
+    `);
+  }
   await db.execAsync(`
         PRAGMA journal_mode=WAL; --veri tabanini hizlandırmaya yariyormuş
         PRAGMA foreign_keys=ON; --Tablolar arası bağlantılar için
         CREATE TABLE IF NOT EXISTS kitaplar(
             id INTEGER PRIMARY KEY,
+            kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
             ad TEXT NOT NULL,
             yazar TEXT ,
             toplam_sayfa INTEGER NOT NULL,
@@ -19,7 +31,9 @@ export async function veritabaniHazirla(db) {
          ); 
            CREATE TABLE IF NOT EXISTS dersler(
              id INTEGER PRIMARY KEY,
-             ad TEXT NOT NULL UNIQUE
+             kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+             ad TEXT NOT NULL,
+             UNIQUE(kullanici_id,ad)
           
           ); 
 
@@ -33,9 +47,11 @@ export async function veritabaniHazirla(db) {
          );
          
            CREATE TABLE IF NOT EXISTS gunluk_hedefler(
-             tarih TEXT PRIMARY KEY,
+             kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+             tarih TEXT NOT NULL,
              hedef_dakika INTEGER,
-             hedef_sayfa INTEGER
+             hedef_sayfa INTEGER,
+             PRIMARY KEY (kullanici_id,tarih)
           
          );
             CREATE TABLE IF NOT EXISTS kullanicilar(
