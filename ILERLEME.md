@@ -45,7 +45,7 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
   - Ana sayfada "Çıkış Yap." butonu: `oturumKapat` + `navigation.reset` ile giriş ekranı.
 
 **8 tamamen bitti.** Commit `3f73957` ile GitHub'a gönderildi (2026-12-21).
-Sonra 6 ve 9 bitti; **şu an 7 yapılıyor**, aşağıda "7" başlığına bak.
+Sonra 6 ve 9 bitti; **şu an 7D-2 yapılıyor**, aşağıda "7" başlığında "DÖNÜNCE BURADAN BAŞLA" yazan yere bak.
 
 ### Çalışma şekli
 - Kodu kullanıcı kendisi yazıyor: adımlar tarif ediliyor, sonra dosya okunup kontrol ediliyor.
@@ -117,6 +117,26 @@ Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; 
   Kararlar (2026-12-21): seçim Çalışma sayfasında, ders listesi boşken çıkar; tür veritabanına
   **kaydedilmez**, sadece dersleri doldurur, yani göç (sürüm 3) gerekmiyor. İlk kapsam dar: ortaokul 5-8,
   Anadolu lisesi 9-12, LGS, TYT, AYT (Sayısal, Eşit Ağırlık, Sözel, Dil); diğer lise türleri sonra.
+  - **7D-1:** ✅ `src/veri/dersListesi.js` Claude tarafından hazırlandı (2026-12-21), kullanıcı okudu ve onayladı.
+    `gruplar` dizisi: `id`, `tur` ('okul'/'sinav'), `ad`, `dersler` (işaretli gelir), `digerDersler` (işaretsiz).
+    Kaynaklar ve doğrulanamayanlar dosyanın başındaki notta. Resmî MEB/ÖSYM sayfaları otomatik okunamadı.
+  - **7D-2:** 🔨 Grup seçimi (Okul/Sınav, sonra grup). `dersler.length === 0` iken görünür; state'ler
+    `hazirTur` (null/'okul'/'sinav') ve `seciliGrup` (grup nesnesi); gruplar `filter` + `map` ile çip olarak.
+    Yapılanlar: `gruplar` içe aktarıldı, iki state, `turSec`, Okul/Sınav çipleri, `cip`/`seciliCip`/`cipler` stilleri.
+    **👈 DÖNÜNCE BURADAN BAŞLA (2026-12-21'de ara verildi):** `StudyScreen.js` şu an **derlenmiyor**
+    (112. satırda SyntaxError), uygulama açılmaz. Grup çipleri bloğu Okul/Sınav'ın `row` View'ının içine girmiş
+    ve parantezler karışmış. Claude son mesajda 104. satırdaki `{dersler.length === 0 && (` ile `FlatList`'in
+    üstündeki `)}` arasının tamamı için doğru hali hazır verdi; o blok yapıştırılacak. Doğrusunun özeti:
+    `row` kapandıktan sonra `{hazirTur && (<View style={styles.cipler}>{gruplar.filter((grup) => grup.tur === hazirTur)
+    .map((grup) => (<Pressable key={grup.id} style={[styles.cip, seciliGrup && seciliGrup.id === grup.id ? styles.seciliCip : null]}
+    onPress={() => setSeciliGrup(grup)}><Text>{grup.ad}</Text></Pressable>))}</View>)}`, altında
+    `{seciliGrup && <Text style={styles.mesaj}>Seçilen: {seciliGrup.ad}</Text>}`. Başlık "HAZIR DERS LİSTESİ".
+    Sonra yeni bir hesapla emülatörde dene (eski hesapta Matematik var, bölüm görünmez):
+    Okul → 8 çip, 8. sınıf → "Seçilen: 8. sınıf", Sınav → LGS/TYT…, elle ders ekleyince bölüm kaybolur.
+  - **7D-3:** Seçilen grubun dersleri işaretli liste (`dersler` işaretli, `digerDersler` işaretsiz), dokununca işaret değişir.
+  - **7D-4:** "Seçili dersleri ekle": işaretlileri `dersEkle` ile tek tek ekle (var olan atlanır), sonra `listeyiYukle`.
+- Commit durumu: 7C'ye kadar `ccc49cf`. 7D-1 veri dosyası ve bu notlar ayrı commit edildi; `StudyScreen.js`'teki
+  yarım 7D-2 commit edilmedi (derlenmediği için), diskte duruyor.
 
 ## Sıradakiler 📋
 - **7D planı:**
