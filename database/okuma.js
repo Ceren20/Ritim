@@ -1,11 +1,11 @@
 export async function kitapEkle(db, ad, yazar, toplamSayfa) {
     await db.runAsync( //veri eklerken silerken vs kullan 
-        `INSERT INTO kitaplar (kullanici_id,ad,yazar,toplam_sayfa) VALUES ((SELECT kullanici_id FROM oturum),?,?,?)`, ad, yazar, toplamSayfa
+        `INSERT INTO kitaplar (kullanici_id,ad,yazar,toplam_sayfa,saat) VALUES ((SELECT kullanici_id FROM oturum),?,?,?,time('now','localtime'))`, ad, yazar, toplamSayfa
     );
 }
 export async function okumaEkle(db, kitapId, sayfa) {
     await db.runAsync(
-        `INSERT INTO okuma_kayitlari (kitap_id,sayfa) VALUES (?,?)`, kitapId, sayfa
+        `INSERT INTO okuma_kayitlari (kitap_id,sayfa,saat) VALUES (?,?,time('now','localtime'))`, kitapId, sayfa
     );
 }
 export async function bugunOkunanSayfa(db) {
@@ -23,7 +23,7 @@ export async function kitaplariGetir(db) {
         LEFT JOIN okuma_kayitlari o On o.kitap_id=k.id
         WHERE k.kullanici_id = (SELECT kullanici_id FROM oturum)
         GROUP BY k.id
-        ORDER BY k.eklenme_tarihi DESC
+        ORDER BY MAX(o.id) DESC,k.id DESC
         `
 
     );

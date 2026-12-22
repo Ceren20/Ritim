@@ -67,4 +67,13 @@ export async function veritabaniHazirla(db) {
             
             );
     `);
+  if (surum.user_version < 3) {
+    await db.execAsync(`
+    ALTER TABLE kitaplar ADD COLUMN saat TEXT;
+    ALTER TABLE okuma_kayitlari ADD COLUMN saat TEXT;
+    ALTER TABLE calisma_kayitlari ADD COLUMN saat TEXT;
+    
+    PRAGMA user_version = 3;
+  `);
+  }
 }

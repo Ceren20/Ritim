@@ -11,7 +11,7 @@ export async function dersleriGetir(db) {
 }
 export async function calismaEkle(db, dersId, dakika) {
     await db.runAsync(
-        `INSERT INTO calisma_kayitlari(ders_id,dakika) VALUES(?,?)`, dersId, dakika
+        `INSERT INTO calisma_kayitlari(ders_id,dakika,saat) VALUES(?,?,time('now','localtime'))`, dersId, dakika
     );
 }
 export async function bugunCalisilanDakika(db) {

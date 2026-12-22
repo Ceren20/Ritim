@@ -45,7 +45,7 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
   - Ana sayfada "Çıkış Yap." butonu: `oturumKapat` + `navigation.reset` ile giriş ekranı.
 
 **8 tamamen bitti.** Commit `3f73957` ile GitHub'a gönderildi (2026-12-21).
-Sonra 6 ve 9 bitti; **şu an 7D-2 yapılıyor**, aşağıda "7" başlığında "DÖNÜNCE BURADAN BAŞLA" yazan yere bak.
+Sonra 6 ve 9 bitti; 7 de 2026-12-22'de bitti; aşağıda "12" başlığında "DÖNÜNCE BURADAN BAŞLA" yazan yere bak.
 
 ### Çalışma şekli
 - Kodu kullanıcı kendisi yazıyor: adımlar tarif ediliyor, sonra dosya okunup kontrol ediliyor.
@@ -99,7 +99,7 @@ Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; 
 - **Deneme** ✅ (2026-12-21): göç eski kitapları sildi, kitap ve sayfa kaydı çalıştı, ikinci hesap
   ilk hesabın kitabını görmedi, ilk hesaba dönünce kitap geri geldi.
 
-### 7: Çalışma sayfası (`src/screens/StudyScreen.js`) 👈 **KALDIĞIMIZ YER (2026-12-21)**
+### 7: Çalışma sayfası (`src/screens/StudyScreen.js`) ✅
 Önce sayfa elle kullanılabilir hale gelecek, hazır ders listesi en sona kaldı.
 - **7A:** ✅ (2026-12-21, emülatörde dört deneme de tuttu) Ders ekleme formu + ders listesi
   (`dersEkle` / `dersleriGetir`); aynı ders tekrar eklenince "Bu ders zaten var."
@@ -113,36 +113,53 @@ Karar: sorgular giriş yapanı `(SELECT kullanici_id FROM oturum)` ile buluyor; 
     0 = hedef yok. Açılışta `hedefiYukle` kayıtlı hedefi kutulara doldurur.
   - **7C-2:** ✅ (kod kullanıcının isteğiyle hazır verildi) `HomeScreen.js`: `hedef` state'i, `verileriYukle` içinde `bugunHedefGetir`; hedef > 0 ise
     kartta "45 / 60" ve küçük ilerleme çubuğu (`Math.min(..., 100)`).
-- **7D:** 🔨 Öğrenci türü seçimi ve hazır ders listesi (aşağıda "Sıradakiler"deki plan).
+- **7D:** ✅ Öğrenci türü seçimi ve hazır ders listesi (aşağıda "Sıradakiler"deki plan).
   Kararlar (2026-12-21): seçim Çalışma sayfasında, ders listesi boşken çıkar; tür veritabanına
   **kaydedilmez**, sadece dersleri doldurur, yani göç (sürüm 3) gerekmiyor. İlk kapsam dar: ortaokul 5-8,
   Anadolu lisesi 9-12, LGS, TYT, AYT (Sayısal, Eşit Ağırlık, Sözel, Dil); diğer lise türleri sonra.
   - **7D-1:** ✅ `src/veri/dersListesi.js` Claude tarafından hazırlandı (2026-12-21), kullanıcı okudu ve onayladı.
     `gruplar` dizisi: `id`, `tur` ('okul'/'sinav'), `ad`, `dersler` (işaretli gelir), `digerDersler` (işaretsiz).
     Kaynaklar ve doğrulanamayanlar dosyanın başındaki notta. Resmî MEB/ÖSYM sayfaları otomatik okunamadı.
-  - **7D-2:** 🔨 Grup seçimi (Okul/Sınav, sonra grup). `dersler.length === 0` iken görünür; state'ler
-    `hazirTur` (null/'okul'/'sinav') ve `seciliGrup` (grup nesnesi); gruplar `filter` + `map` ile çip olarak.
-    Yapılanlar: `gruplar` içe aktarıldı, iki state, `turSec`, Okul/Sınav çipleri, `cip`/`seciliCip`/`cipler` stilleri.
-    **👈 DÖNÜNCE BURADAN BAŞLA (2026-12-21'de ara verildi):** `StudyScreen.js` şu an **derlenmiyor**
-    (112. satırda SyntaxError), uygulama açılmaz. Grup çipleri bloğu Okul/Sınav'ın `row` View'ının içine girmiş
-    ve parantezler karışmış. Claude son mesajda 104. satırdaki `{dersler.length === 0 && (` ile `FlatList`'in
-    üstündeki `)}` arasının tamamı için doğru hali hazır verdi; o blok yapıştırılacak. Doğrusunun özeti:
-    `row` kapandıktan sonra `{hazirTur && (<View style={styles.cipler}>{gruplar.filter((grup) => grup.tur === hazirTur)
-    .map((grup) => (<Pressable key={grup.id} style={[styles.cip, seciliGrup && seciliGrup.id === grup.id ? styles.seciliCip : null]}
-    onPress={() => setSeciliGrup(grup)}><Text>{grup.ad}</Text></Pressable>))}</View>)}`, altında
-    `{seciliGrup && <Text style={styles.mesaj}>Seçilen: {seciliGrup.ad}</Text>}`. Başlık "HAZIR DERS LİSTESİ".
-    Sonra yeni bir hesapla emülatörde dene (eski hesapta Matematik var, bölüm görünmez):
-    Okul → 8 çip, 8. sınıf → "Seçilen: 8. sınıf", Sınav → LGS/TYT…, elle ders ekleyince bölüm kaybolur.
-  - **7D-3:** Seçilen grubun dersleri işaretli liste (`dersler` işaretli, `digerDersler` işaretsiz), dokununca işaret değişir.
-  - **7D-4:** "Seçili dersleri ekle": işaretlileri `dersEkle` ile tek tek ekle (var olan atlanır), sonra `listeyiYukle`.
+  - **7D-2:** ✅ (2026-12-22) Grup seçimi: Okul/Sınav, sonra grup çipleri; `dersler.length === 0` iken görünür.
+    Emülatörde Okul tarafı görüldü; Sınav tarafının denendiği yazılmadı.
+  - **7D-3:** ✅ (2026-12-22, emülatörde görüldü) `isaretliler` dizisi, `grupSec` (ana dersler işaretli gelir),
+    `isaretDegistir` (dokununca işaret değişir).
+  - **Kaydırma:** ✅ (2026-12-22) Sayfanın üst kısmı `FlatList`'in `ListHeaderComponent`'ine alındı.
+  - **7D-4:** ✅ (2026-12-22, emülatörde dersler eklendi) `secilenleriEkle`: işaretli dersleri tek transaction içinde
+    `dersEkle` ile ekler (ya hepsi ya hiçbiri), sonra `listeyiYukle` ve `turSec(null)`.
+- **7 tamamen bitti (2026-12-22).** Sonra 10 başladı (aşağıda).
 - Commit durumu: 7C'ye kadar `ccc49cf`. 7D-1 veri dosyası ve bu notlar ayrı commit edildi; `StudyScreen.js`'teki
-  yarım 7D-2 commit edilmedi (derlenmediği için), diskte duruyor.
+  7D-2, 7D-3 ve 7D-4 2026-12-22'de bitti.
+
+### 10: Open Library ile kitap arama ✅ (2026-12-22)
+Kitap adı yazılıp aranınca sonuçlar çıkar; sonuca dokununca form dolar, öğrenci düzeltebilir.
+Bilinen eksikler: bazı sonuçlarda sayfa sayısı yok, yabancı yazar adı kendi alfabesiyle gelebiliyor.
+- **10A:** ✅ (2026-12-22, node ile denendi) `src/veri/kitapArama.js`: `kitapAra(aranan)` en fazla 5 kitap döndürür,
+  sonuç yoksa boş dizi, sunucu hata verirse `throw`.
+- **10B:** ✅ (emülatörde görüldü) `ReadingScreen.js`: "Kitap Ara" butonu (`kitapAraBas`) ve `sonuclar.map` ile kart listesi.
+- **10C:** ✅ (kullanıcı emülatörde çalıştığını söyledi) `kitapSec`: karta dokununca ad, yazar ve sayfa dolar, liste kapanır.
+
+### 11: Kayıtlara saat ekleme ve devam eden kitap ✅ (2026-12-22)
+Saat, süpervizörün isteğiyle eklendi. "Bugün" sorguları bozulmasın diye `tarih` değişmedi, ayrı `saat` sütunu açıldı.
+- **11A:** ✅ `database.js`: göç sürüm 3, `kitaplar`, `okuma_kayitlari`, `calisma_kayitlari` tablolarına `ALTER TABLE` ile
+  `saat TEXT`. Veriler silinmedi; eski kayıtların saati boş. Sonraki göç sürüm 4 olmalı.
+- **11B:** ✅ (node:sqlite ile denendi) `kitapEkle`, `okumaEkle`, `calismaEkle` saati `time('now','localtime')` ile yazıyor.
+- **11C:** ✅ (emülatörde görüldü) `kitaplariGetir` sıralaması `MAX(o.id) DESC, k.id DESC`: devam eden kitap artık en son
+  sayfa kaydedilen kitap. Hiç okunmamış kitaplar listede altta kalır.
+
+### 12: Okuma sayfası düzeltmeleri 🔨
+- **12A:** ✅ (2026-12-22, emülatörde görüldü) Form, `FlatList`'in `ListHeaderComponent`'ine alındı, sayfa kayıyor.
+- **12B:** ✅ (2026-12-22, node ile gerçek aramalarda denendi; kod kullanıcının isteğiyle hazır verildi) `src/veri/yazarAdlari.js`:
+  Open Library bazı yazarları Kiril gönderiyor, API'de dil ayarı işe yaramadı. `yazarAdi(ad)` sözlükten Türkçe adı bulur,
+  yoksa gelen adı döndürür. Yeni yazar çıkarsa sözlüğe satır eklenir. Önceden eklenen kitaplarda eski ad kalır.
+- **12C:** 👈 **DÖNÜNCE BURADAN BAŞLA:** adı Latin harfli olmayan kitapları (ör. "Simyacı" aramasındaki Japoncalar) elemek.
+  Plan: `kitapArama.js`'te `limit=20` iste, süz, ilk 5'i döndür.
 
 ## Sıradakiler 📋
 - **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
-    Tür kaydedilmiyor (2026-12-21 kararı). İleride kaydedilirse göç sürüm 3 olmalı (2'yi 9A kullandı).
+    Tür kaydedilmiyor (2026-12-21 kararı). İleride kaydedilirse göç sürüm 4 olmalı (2'yi 9A, 3'ü 11A kullandı).
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- **Open Library ile kitap arama:** Kitap adı yazınca yazar ve sayfa sayısı önceden dolar, öğrenci düzeltebilir.
+- 12 bitince sıradaki iş seçilecek (öneriler: biten kitaplar ve sayfa sınırı, istatistik sayfası).
