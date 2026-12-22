@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import { View, Text, TextInput, Pressable, StyleSheet, FlatList } from 'react-native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { kitapEkle, kitaplariGetir, okumaEkle } from '../../database/okuma';
+import { kitapAra } from '../veri/kitapArama';
+import { yazarAdi } from '../veri/yazarAdlari';
 export default function ReadingScreen() {
     const db = useSQLiteContext();
     const [ad, setAd] = useState('');
@@ -12,6 +14,8 @@ export default function ReadingScreen() {
     const [seciliKitapId, setSeciliKitapId] = useState(null);
     const [okunanGirdi, setOkunanGirdi] = useState('');
     const [sayfaHata, setSayfaHata] = useState('');
+    const [sonuclar, setSonuclar] = useState([]);
+    const [aramaMesaj, setAramaMesaj] = useState('');
 
     async function listeyiYukle() {
         const kitaplar = await kitaplariGetir(db);
@@ -43,6 +47,43 @@ export default function ReadingScreen() {
         }
 
     }
+    async function kitapAraBas() {
+        if (ad.trim() === '') {
+            setAramaMesaj('Önce kitap adını yaz.');
+            return;
+        } try {
+            setAramaMesaj('Aranıyor...');
+            const bulunanlar = await kitapAra(ad.trim());
+            setSonuclar(bulunanlar);
+            setAramaMesaj(bulunanlar.length + ' kitap bulundu');
+
+
+        }
+        catch (e) {
+            setAramaMesaj('Arama yapılamadı,interneti kontrol et');
+
+        }
+
+
+    }
+    function kitapSec(sonuc) {
+        setAd(sonuc.title);
+        if (sonuc.author_name) {
+            setYazar(yazarAdi(sonuc.author_name[0]));
+        }
+        else {
+            setYazar('');
+        }
+        if (sonuc.number_of_pages_median) {
+            setToplamSayfa(String(sonuc.number_of_pages_median));
+        } else {
+            setToplamSayfa('');
+        }
+        setSonuclar([]);
+        setAramaMesaj('');
+
+
+    }
     async function sayfaKaydet() {
         const sayfa = Number(okunanGirdi);
         if (!Number.isInteger(sayfa) || sayfa <= 0) {
@@ -63,35 +104,59 @@ export default function ReadingScreen() {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Okuma</Text>
-            <TextInput
-                style={styles.input}
-                placeholder="Kitap adı"
-                placeholderTextColor="grey"
-                value={ad}
-                onChangeText={setAd}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Yazar (isteğe bağlı)"
-                placeholderTextColor="grey"
-                value={yazar}
-                onChangeText={setYazar}
-            />
-            <TextInput
-                style={styles.input}
-                placeholder="Toplam sayfa"
-                placeholderTextColor="grey"
-                value={toplamSayfa}
-                onChangeText={setToplamSayfa}
-                keyboardType="number-pad"
-            />
-            {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
-            <Pressable style={styles.button} onPress={kitapKaydet}>
-                <Text style={styles.buttonText}>Kitap ekle</Text>
-            </Pressable>
+
 
             <FlatList
+                keyboardShouldPersistTaps="handled"
+                ListHeaderComponent={
+                    <View>
+                        <Text style={styles.title}>Okuma</Text>
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Kitap adı"
+                            placeholderTextColor="grey"
+                            value={ad}
+                            onChangeText={setAd}
+                        />
+                        {aramaMesaj !== '' && <Text style={styles.hata}>{aramaMesaj}</Text>}
+                        <Pressable style={styles.button} onPress={kitapAraBas}>
+                            <Text style={styles.buttonText}>Kitap Ara</Text>
+                        </Pressable>
+                        {
+                            sonuclar.map((sonuc) => (
+                                <Pressable style={styles.kitapKart} key={sonuc.key} onPress={() => kitapSec(sonuc)}>
+                                    <Text style={styles.kitapAd}>{sonuc.title}</Text>
+                                    {sonuc.number_of_pages_median > 0 &&
+                                        <Text>{sonuc.number_of_pages_median} sayfa</Text>
+                                    }
+                                    {sonuc.author_name &&
+                                        <Text>{yazarAdi(sonuc.author_name[0])}</Text>
+                                    }
+                                </Pressable>
+                            ))
+                        }
+
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Yazar (isteğe bağlı)"
+                            placeholderTextColor="grey"
+                            value={yazar}
+                            onChangeText={setYazar}
+                        />
+                        <TextInput
+                            style={styles.input}
+                            placeholder="Toplam sayfa"
+                            placeholderTextColor="grey"
+                            value={toplamSayfa}
+                            onChangeText={setToplamSayfa}
+                            keyboardType="number-pad"
+                        />
+                        {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
+                        <Pressable style={styles.button} onPress={kitapKaydet}>
+                            <Text style={styles.buttonText}>Kitap ekle</Text>
+                        </Pressable>
+                    </View>
+                }
                 data={liste}
                 extraData={[seciliKitapId, okunanGirdi, sayfaHata]}
                 keyExtractor={(kitap) => String(kitap.id)}
@@ -114,7 +179,7 @@ export default function ReadingScreen() {
                 ListEmptyComponent={<Text>Henüz kitap eklemedin.</Text>}
             />
 
-        </View>
+        </View >
 
 
     );
