@@ -2,6 +2,7 @@ import { View, Text, TextInput, Pressable, StyleSheet, FlatList } from 'react-na
 import { dersEkle, dersleriGetir, calismaEkle, bugunHedefGetir, hedefKaydet } from '../../database/calisma';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
+import { gruplar } from '../veri/dersListesi';
 export default function StudyScreen() {
     const db = useSQLiteContext();
     const [dersAdi, setDersAdi] = useState('');
@@ -13,11 +14,15 @@ export default function StudyScreen() {
     const [hedefDakika, setHedefDakika] = useState('');
     const [hedefSayfa, setHedefSayfa] = useState('');
     const [hedefMesaj, setHedefMesaj] = useState('');
+    const [hazirTur, setHazirTur] = useState(null);
+    const [seciliGrup, setSeciliGrup] = useState(null);
+    const [isaretliler, setIsaretliler] = useState([]);
+    const [hazirAcik, setHazirAcik] = useState(false);
     async function listeyiYukle() {
         const liste = await dersleriGetir(db);
         setDersler(liste);
     }
-    useEffect(() => {
+    useEffect(() => { /* belirli koşullarda yan etkileri çalıştırır,ekran acılınca dbden veri cekmek gibi*/
         listeyiYukle();
         hedefiYukle();
     }, []); /* [] sayfa ilk açıldığğında bir kez çalış */
@@ -76,24 +81,116 @@ export default function StudyScreen() {
         }
 
     }
+    function turSec(tur) {
+        setHazirTur(tur);
+        setSeciliGrup(null);
+        setIsaretliler([]);
+
+    }
+    function grupSec(grup) {
+        setSeciliGrup(grup);
+        setIsaretliler(grup.dersler);
+    }
+    function isaretDegistir(ad) {
+        if (isaretliler.includes(ad)) {
+            setIsaretliler(isaretliler.filter((isaretli) => isaretli !== ad));
+        } else {
+            setIsaretliler([...isaretliler, ad]);/*mevcut dizinin bütün elemanlarını al ...,sonuna ad ekliyor */
+        }
+    }
+    async function secilenleriEkle() {
+        try {
+            await db.withTransactionAsync(async () => {
+                for (const ad of isaretliler) {
+                    if (!dersler.some((ders) => ders.ad === ad)) {
+                        await dersEkle(db, ad);
+
+                    }
+                }
+
+            });
+            await listeyiYukle();
+            turSec(null);
+            setHazirAcik(false);
+            setHata('');
+        } catch (e) {
+            setHata('Dersler eklenemedi,tekrar dene');
+        }
+    }
 
     return (
         <View style={styles.container}>
-            <Text style={styles.title}>Çalışma</Text>
-            <Text style={styles.sectionTitle}>BUGÜNKÜ HEDEFİN</Text>
-            <View style={styles.row}>
-                <TextInput style={[styles.input, { flex: 1 }]} placeholder="Dakika" value={hedefDakika} onChangeText={setHedefDakika} keyboardType='number-pad'></TextInput>
-                <TextInput style={[styles.input, { flex: 1 }]} placeholder="Sayfa" value={hedefSayfa} onChangeText={setHedefSayfa} keyboardType='number-pad'></TextInput>
-            </View>
-            {hedefMesaj !== '' && <Text style={styles.mesaj}>{hedefMesaj}</Text>}
-            <Pressable style={styles.button} onPress={hedefiKaydet}>
-                <Text style={styles.buttonText}>Hedefi kaydet</Text>
-            </Pressable>
-            <Text style={styles.sectionTitle}>DERSLERİN</Text>
-            <TextInput style={styles.input} placeholder='Ders Adı' placeholderTextColor={"grey"} value={dersAdi} onChangeText={setDersAdi}></TextInput>
-            {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
-            <Pressable style={styles.button} onPress={dersKaydet}><Text style={styles.buttonText}>Ders ekle</Text></Pressable>
             <FlatList
+                keyboardShouldPersistTaps="handled"
+                ListHeaderComponent={
+                    <View>
+                        <Text style={styles.title}>Çalışma</Text>
+                        <Text style={styles.sectionTitle}>BUGÜNKÜ HEDEFİN</Text>
+                        <View style={styles.row}>
+                            <TextInput style={[styles.input, { flex: 1 }]} placeholder="Dakika" value={hedefDakika} onChangeText={setHedefDakika} keyboardType='number-pad'></TextInput>
+                            <TextInput style={[styles.input, { flex: 1 }]} placeholder="Sayfa" value={hedefSayfa} onChangeText={setHedefSayfa} keyboardType='number-pad'></TextInput>
+                        </View>
+                        {hedefMesaj !== '' && <Text style={styles.mesaj}>{hedefMesaj}</Text>}
+                        <Pressable style={styles.button} onPress={hedefiKaydet}>
+                            <Text style={styles.buttonText}>Hedefi kaydet</Text>
+                        </Pressable>
+                        <Text style={styles.sectionTitle}>DERSLERİN</Text>
+                        <TextInput style={styles.input} placeholder='Ders Adı' placeholderTextColor={"grey"} value={dersAdi} onChangeText={setDersAdi}></TextInput>
+                        {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
+                        <Pressable style={styles.button} onPress={dersKaydet}><Text style={styles.buttonText}>Ders ekle</Text></Pressable>
+                        <Pressable style={[styles.cip, { marginTop: 12, alignSelf: 'flex-start' }]} onPress={() => setHazirAcik(!hazirAcik)}>
+                            <Text>{hazirAcik ? 'Hazır listeyi kapat' : 'Hazır listeden ekle'}</Text>
+                        </Pressable>
+
+
+
+                        {
+                            (dersler.length === 0 || hazirAcik) && (
+                                <View>
+                                    <Text style={styles.sectionTitle}>HAZIR DERS LİSTESİ</Text>
+                                    <View style={styles.row}>
+                                        <Pressable style={[styles.cip, hazirTur === 'okul' ? styles.seciliCip : null]} onPress={() => turSec('okul')}><Text>Okul</Text></Pressable>
+                                        <Pressable style={[styles.cip, hazirTur === 'sinav' ? styles.seciliCip : null]} onPress={() => turSec('sinav')}><Text>Sınav</Text></Pressable>
+                                    </View>
+                                    {hazirTur && (
+                                        <View style={styles.cipler}>
+                                            {gruplar.filter((grup) => grup.tur === hazirTur).map((grup) => (
+                                                <Pressable
+                                                    key={grup.id}
+                                                    style={[styles.cip, seciliGrup && seciliGrup.id === grup.id ? styles.seciliCip : null]}
+                                                    onPress={() => grupSec(grup)}
+                                                >
+                                                    <Text>{grup.ad}</Text>
+                                                </Pressable>
+                                            ))}
+                                        </View>
+                                    )}
+                                    {seciliGrup && <Text style={styles.mesaj}>Seçilen: {seciliGrup.ad}</Text>}
+
+                                    {seciliGrup && (
+                                        <View style={styles.cipler}>
+                                            {[...seciliGrup.dersler, ...seciliGrup.digerDersler].map((ad) => (
+                                                <Pressable key={ad} style={[styles.cip, isaretliler.includes(ad) ? styles.seciliCip : null]}
+                                                    onPress={() => isaretDegistir(ad)}>
+                                                    <Text>{isaretliler.includes(ad) ? '✓ ' : ''}{ad}</Text>
+                                                </Pressable>
+                                            ))}
+                                        </View>
+                                    )}
+                                    {
+                                        isaretliler.length > 0 && (
+                                            <Pressable style={styles.button} onPress={secilenleriEkle}>
+                                                <Text style={styles.buttonText}>Seçili dersleri ekle({isaretliler.length})</Text>
+                                            </Pressable>
+
+                                        )
+                                    }
+
+                                </View>
+                            )
+                        }
+                    </View>
+                }
                 data={dersler}
                 extraData={[seciliDersId, dakikaGirdi, dakikaHata]}
                 keyExtractor={(ders) => String(ders.id)}
@@ -191,6 +288,27 @@ const styles = StyleSheet.create({
         marginTop: 12,
         color: '#4F46E5',
     },
+    cip: {
+        backgroundColor: '#EEF2FF',
+        borderRadius: 20,
+        paddingVertical: 8,
+        paddingHorizontal: 14,
+
+    },
+    seciliCip: {
+        backgroundColor: '#C7D2FE',
+        borderWidth: 2,
+        borderColor: '#4F46E5',
+
+
+    },
+    cipler: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        marginTop: 12,
+
+    }
 
 
 
