@@ -174,6 +174,13 @@ Sayfa ve dakika kartları kalıyor, checklist ana sayfada onların altına, "DEV
 - **13H:** ✅ Hedef silme (✕, `Alert` ile soruyor). Tiksiz hedef silinince kalanlar tikliyse tebrik çıkması bilerek böyle.
 - Her gün boş liste ile başlar, eski günler silinmez (ileride seri ve istatistik için).
 
+### 14: Biten kitaplar ve silme ✅ (2026-12-23)
+- **14A:** Bitme ayrıca saklanmıyor, hesaplanıyor: `okunan >= toplam_sayfa`. Okuma sayfasında "Kitap bitti" yazıyor, form açılmıyor;
+  ana sayfa bitmemiş ilk kitabı gösteriyor. `durum` sütunu değişmiyor.
+- **14B:** Sınır uyarısı kalan sayfayı söylüyor ("En fazla 60 sayfa girebilirsin.").
+- **14C:** Kitap (`kitapSil`) ve ders (`dersSil`) silme, `Alert` ile soruyor. Kayıtlar `ON DELETE CASCADE` ile siliniyor
+  (node:sqlite ile denendi), yani bugünkü toplamlar da azalır.
+
 ## Sıradakiler 📋
 - **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
@@ -181,5 +188,5 @@ Sayfa ve dakika kartları kalıyor, checklist ana sayfada onların altına, "DEV
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- 👈 **DÖNÜNCE BURADAN BAŞLA:** biten kitaplar (son sayfada `durum` "bitti" olacak, ana sayfaya sıradaki kitap gelecek).
-- Sonrası için öneriler: kitap/ders silme, istatistik sayfası, seri.
+- 👈 **DÖNÜNCE BURADAN BAŞLA:** istatistik sayfası (`src/screens/StatisticsScreen.js` boş duruyor, menüye de eklenmedi).
+- Sonrası için öneriler: seri, kronometre, hatırlatma bildirimi.

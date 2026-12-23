@@ -8,6 +8,7 @@ import { bugunOkunanSayfa, kitaplariGetir, okumaEkle } from '../../database/okum
 import { oturumKapat } from '../../database/kullanici';
 import { bugunYapilacaklar, yapilacakDegistir, yapilacakEkle, yapilacakSil } from '../../database/yapilacaklar';
 
+
 export default function HomeScreen({ route, navigation }) {
     const db = useSQLiteContext();
     const [okunanSayfa, setOkunanSayfa] = useState(0);
@@ -30,7 +31,7 @@ export default function HomeScreen({ route, navigation }) {
         const bugunHedef = await bugunHedefGetir(db);
         setHedef(bugunHedef);
         const kitaplar = await kitaplariGetir(db);
-        const okunuyor = kitaplar.find(k => k.durum === 'okunuyor');
+        const okunuyor = kitaplar.find(k => k.durum === 'okunuyor' && k.okunan < k.toplam_sayfa);
         setDevamEden(okunuyor ?? null);
         const liste = await bugunYapilacaklar(db);
         setYapilacaklar(liste);
@@ -62,7 +63,7 @@ export default function HomeScreen({ route, navigation }) {
         }
         const kalan = devamEden.toplam_sayfa - devamEden.okunan;
         if (sayfa > kalan) {
-            setSayfaHata('Lütfen geçerli bir değer giriniz.');
+            setSayfaHata(`En fazla ${kalan} sayfa girebilirsin.`);
             return;
         }
         try {
@@ -194,7 +195,7 @@ export default function HomeScreen({ route, navigation }) {
                 </Pressable>
             ) : (
                 <View style={styles.bookCard}>
-                    <Text style={styles.bookTitle}>Henüz okuduğun bir kitap yok</Text>
+                    <Text style={styles.bookTitle}>Şu an okuduğun kitap yok</Text>
                     <Text style={styles.label}>Okuma sayfasından ekleyebilirsin</Text>
 
 

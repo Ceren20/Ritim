@@ -38,3 +38,8 @@ export async function hedefKaydet(db, hedefDakika, hedefSayfa) {
     );
 
 }
+export async function dersSil(db,id){
+    await db.runAsync(
+        `DELETE FROM dersler WHERE id=?`, id
+    );
+}

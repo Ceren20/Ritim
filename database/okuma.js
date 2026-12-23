@@ -29,3 +29,9 @@ export async function kitaplariGetir(db) {
     );
     return kitaplar;
 }
+export async function kitapSil(db,id){
+    await db.runAsync(
+        `DELETE FROM kitaplar WHERE id=?`, id
+    )
+
+}

@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { View, Pressable, StyleSheet, FlatList } from 'react-native';
+import { View, Pressable, StyleSheet, FlatList, Alert } from 'react-native';
 import { Text, TextInput } from '../components/Yazi';
 import { useSQLiteContext } from 'expo-sqlite';
-import { kitapEkle, kitaplariGetir, okumaEkle } from '../../database/okuma';
+import { kitapEkle, kitaplariGetir, kitapSil, okumaEkle } from '../../database/okuma';
 import { kitapAra } from '../veri/kitapArama';
 import { oturumKapat } from '../../database/kullanici';
 export default function ReadingScreen({ navigation }) {
@@ -95,7 +95,7 @@ export default function ReadingScreen({ navigation }) {
         const okunuyor = liste.find(k => k.id === seciliKitapId);
         const kalan = okunuyor.toplam_sayfa - okunuyor.okunan;
         if (sayfa > kalan) {
-            setSayfaHata('Lütfen geçerli bir değer giriniz.');
+            setSayfaHata(`En fazla ${kalan} sayfa girebilirsin.`);
             return;
         }
         try {
@@ -107,6 +107,16 @@ export default function ReadingScreen({ navigation }) {
         } catch (e) {
             setSayfaHata('Kaydedilemedi, tekrar dene.');
         }
+    }
+    async function kitabiSil(id) {
+        await kitapSil(db, id);
+        await listeyiYukle();
+    }
+    async function kitapSilinsinMi(kitap) {
+        Alert.alert('Kitap silinsin mi?', `${kitap.ad} ve okuma kayıtları silinecek.`, [
+            { text: 'Vazgeç', style: 'cancel' },
+            { text: 'Sil', style: 'destructive', onPress: () => kitabiSil(kitap.id) },
+        ]);
     }
 
 
@@ -180,10 +190,16 @@ export default function ReadingScreen({ navigation }) {
                                 <Text style={styles.tik}>✓</Text>
 
                             )}
+                            <Pressable style={styles.silDugme} onPress={() => kitapSilinsinMi(item)} hitSlop={12}>
+                                <Text style={styles.silYazi}>✕</Text>
+                            </Pressable>
                         </View>
                         {item.yazar !== '' && <Text>{item.yazar}</Text>}
+
                         <Text>{item.okunan}/{item.toplam_sayfa} sayfa</Text>
-                        {item.id === seciliKitapId && (
+                        {item.okunan >= item.toplam_sayfa &&
+                            <Text style={styles.bitti}>Kitap bitti🎉 </Text>}
+                        {item.id === seciliKitapId && item.toplam_sayfa > item.okunan && (
                             <View>
                                 <TextInput style={[styles.input, { backgroundColor: 'white' }]} placeholder="Kaç sayfa okudun?" placeholderTextColor="grey" value={okunanGirdi} onChangeText={setOkunanGirdi} keyboardType="number-pad" />
                                 {sayfaHata !== '' && <Text style={styles.hata}>{sayfaHata}</Text>}
@@ -263,7 +279,22 @@ const styles = StyleSheet.create({
         color: '#4F46E5',
         fontSize: 22,
         fontWeight: 'bold',
+        marginLeft: 'auto'
 
+    },
+    bitti: {
+        color: '#059669',
+        fontWeight: 'bold',
+        marginTop: 4
+
+    },
+    silDugme: {
+        marginLeft: 12,
+
+    },
+    silYazi: {
+        color: 'grey',
+        fontSize: 18
     }
 
 

@@ -1,6 +1,6 @@
-import { View, Pressable, StyleSheet, FlatList } from 'react-native';
+import { View, Pressable, StyleSheet, FlatList, Alert } from 'react-native';
 import { Text, TextInput } from '../components/Yazi';
-import { dersEkle, dersleriGetir, calismaEkle, bugunHedefGetir, hedefKaydet } from '../../database/calisma';
+import { dersEkle, dersleriGetir, calismaEkle, bugunHedefGetir, hedefKaydet, dersSil } from '../../database/calisma';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { gruplar } from '../veri/dersListesi';
@@ -127,6 +127,18 @@ export default function StudyScreen({ navigation }) {
             setHata('Dersler eklenemedi,tekrar dene');
         }
     }
+    async function dersiSil(id) {
+        await dersSil(db, id);
+        await listeyiYukle();
+
+    }
+    async function dersSilinsinMi(ders) {
+        Alert.alert('Ders silinsin mi?', `${ders.ad} ve ders kayıtları silinecek.`, [
+            { text: 'Vazgeç', style: 'cancel' },
+            { text: 'Sil', style: 'destructive', onPress: () => dersiSil(ders.id) },
+        ]);
+    }
+
 
     return (
         <View style={styles.container}>
@@ -210,7 +222,13 @@ export default function StudyScreen({ navigation }) {
                         style={[styles.dersKart, item.id === seciliDersId ? styles.seciliKart : null]}
                         onPress={() => setSeciliDersId(item.id)}
                     >
-                        <Text style={styles.dersAd}>{item.ad}</Text>
+                        <View style={styles.dersSatir}>
+                            <Text style={styles.dersAd}>{item.ad}</Text>
+                            <Pressable style={styles.silDugme} onPress={() => dersSilinsinMi(item)} hitSlop={12}>
+                                <Text style={styles.silYazi}>✕</Text>
+                            </Pressable>
+
+                        </View>
                         {item.id === seciliDersId && (
                             <View>
                                 <TextInput
@@ -322,7 +340,18 @@ const styles = StyleSheet.create({
         gap: 8,
         marginTop: 12,
 
-    }
+    },
+    dersSatir: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    silDugme: {
+        marginLeft: 12,
+    },
+    silYazi: {
+        color: 'grey',
+        fontSize: 18,
+    },
 
 
 
