@@ -152,8 +152,27 @@ Saat, süpervizörün isteğiyle eklendi. "Bugün" sorguları bozulmasın diye `
 - **12B:** ✅ (2026-12-22, node ile gerçek aramalarda denendi; kod kullanıcının isteğiyle hazır verildi) `src/veri/yazarAdlari.js`:
   Open Library bazı yazarları Kiril gönderiyor, API'de dil ayarı işe yaramadı. `yazarAdi(ad)` sözlükten Türkçe adı bulur,
   yoksa gelen adı döndürür. Yeni yazar çıkarsa sözlüğe satır eklenir. Önceden eklenen kitaplarda eski ad kalır.
-- **12C:** 👈 **DÖNÜNCE BURADAN BAŞLA:** adı Latin harfli olmayan kitapları (ör. "Simyacı" aramasındaki Japoncalar) elemek.
-  Plan: `kitapArama.js`'te `limit=20` iste, süz, ilk 5'i döndür.
+- **12C:** İptal. Arama Google Books'a geçti (`kitapArama.js`, anahtar `.env.local` içinde `EXPO_PUBLIC_GOOGLE_BOOKS_KEY`).
+  12B'deki `yazarAdlari.js` silindi.
+- **12D:** ✅ Ana sayfada devam eden kitaba popup (`Modal`) ile sayfa ekleme.
+- **12E:** ✅ Okuma ve Çalışma sayfalarına "Çıkış Yap"; ana sayfadaki en alta indi.
+- **12F:** Farro fontu (`src/components/Yazi.js`, `App.js`). ✅ Kayıt sayfası dahil.
+- **12G:** Kitabın kalanından fazla sayfa girilemiyor (ana sayfa ve Okuma). Kod okundu; emülatörde `9999` denemesi kaldı.
+- **12H:** Seçilen kitapta ve arama sonucunda ✓. Kod okundu, emülatörde denenmedi.
+- **12I:** ✅ Ana sayfadaki taşan kitap çubuğu düzeltildi, `yazarAdlari.js` silindi.
+
+### 13: Günlük hedef checklist'i 📋 (2026-12-23'te kararlaştırıldı)
+Sayfa ve dakika kartları kalıyor, checklist ana sayfada onların altına, "DEVAM EDEN KİTAP"ın üstüne geliyor.
+- **13A:** ✅ `yapilacaklar` tablosu (metin, tarih, yapildi, yapilma_saati, kullanıcı). `gunluk_hedefler` adı sayfa/dakika hedeflerinde kullanılıyor.
+  Yeni tablo olduğu için `CREATE TABLE IF NOT EXISTS` yeter, göç gerekmez.
+- **13B:** ✅ (node:sqlite ile denendi) `database/yapilacaklar.js`. Fonksiyonlar: ekle, bugünküleri getir, tik değiştir, sil.
+- **13C:** ✅ Ana sayfada liste ve "2/3" sayacı.
+- **13D:** ✅ Başlığın yanındaki **+** ile açılan popup'tan hedef ekleme.
+- **13E:** ✅ Dokununca ✓ ve üstü çizili yazı, tekrar dokununca geri alma.
+- **13F:** ✅ Hepsi bitince tebrik yazısı (2026-12-23, emülatörde 3/3 ile görüldü).
+- **13G:** ✅ Ana sayfayı `ScrollView` ile kaydırılabilir yapmak.
+- **13H:** ✅ Hedef silme (✕, `Alert` ile soruyor). Tiksiz hedef silinince kalanlar tikliyse tebrik çıkması bilerek böyle.
+- Her gün boş liste ile başlar, eski günler silinmez (ileride seri ve istatistik için).
 
 ## Sıradakiler 📋
 - **7D planı:**
@@ -162,4 +181,5 @@ Saat, süpervizörün isteğiyle eklendi. "Bugün" sorguları bozulmasın diye `
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- 12 bitince sıradaki iş seçilecek (öneriler: biten kitaplar ve sayfa sınırı, istatistik sayfası).
+- 👈 **DÖNÜNCE BURADAN BAŞLA:** biten kitaplar (son sayfada `durum` "bitti" olacak, ana sayfaya sıradaki kitap gelecek).
+- Sonrası için öneriler: kitap/ders silme, istatistik sayfası, seri.
