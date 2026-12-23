@@ -1,10 +1,12 @@
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, Modal, ScrollView, Alert } from 'react-native';
+import { Text, TextInput } from '../components/Yazi';
 import { bugunCalisilanDakika, bugunHedefGetir } from '../../database/calisma';
-import { bugunOkunanSayfa, kitaplariGetir } from '../../database/okuma';
+import { bugunOkunanSayfa, kitaplariGetir, okumaEkle } from '../../database/okuma';
 import { oturumKapat } from '../../database/kullanici';
+import { bugunYapilacaklar, yapilacakDegistir, yapilacakEkle, yapilacakSil } from '../../database/yapilacaklar';
 
 export default function HomeScreen({ route, navigation }) {
     const db = useSQLiteContext();
@@ -12,20 +14,32 @@ export default function HomeScreen({ route, navigation }) {
     const [calisilanDakika, setCalisilanDakika] = useState(0);
     const [devamEden, setDevamEden] = useState(null);
     const [hedef, setHedef] = useState(null);
+    const [kartAcik, setKartAcik] = useState(false);
+    const [okunanGirdi, setOkunanGirdi] = useState('');
+    const [yapilacaklar, setYapilacaklar] = useState([]);
+    const [sayfaHata, setSayfaHata] = useState('');
+    const [hedefAcik, setHedefAcik] = useState(false);
+    const [hedefGirdi, setHedefGirdi] = useState('');
+    const [hedefHata, setHedefHata] = useState('');
+
+    async function verileriYukle() {
+        const sayfa = await bugunOkunanSayfa(db);
+        setOkunanSayfa(sayfa);
+        const dakika = await bugunCalisilanDakika(db);
+        setCalisilanDakika(dakika);
+        const bugunHedef = await bugunHedefGetir(db);
+        setHedef(bugunHedef);
+        const kitaplar = await kitaplariGetir(db);
+        const okunuyor = kitaplar.find(k => k.durum === 'okunuyor');
+        setDevamEden(okunuyor ?? null);
+        const liste = await bugunYapilacaklar(db);
+        setYapilacaklar(liste);
+
+
+    }
     useFocusEffect(
         useCallback(() => {
-            async function verileriYukle() {
-                const sayfa = await bugunOkunanSayfa(db);
-                setOkunanSayfa(sayfa);
-                const dakika = await bugunCalisilanDakika(db);
-                setCalisilanDakika(dakika);
-                const bugunHedef = await bugunHedefGetir(db);
-                setHedef(bugunHedef);
-                const kitaplar = await kitaplariGetir(db);
-                const okunuyor = kitaplar.find(k => k.durum === 'okunuyor');
-                setDevamEden(okunuyor ?? null);
 
-            }
             verileriYukle();
         }, [db])
     );
@@ -37,12 +51,78 @@ export default function HomeScreen({ route, navigation }) {
 
         });
 
+
+
+    }
+    async function sayfaKaydet() {
+        const sayfa = Number(okunanGirdi);
+        if (!Number.isInteger(sayfa) || sayfa <= 0) {
+            setSayfaHata('Geçerli bir sayfa sayısı gir.');
+            return;
+        }
+        const kalan = devamEden.toplam_sayfa - devamEden.okunan;
+        if (sayfa > kalan) {
+            setSayfaHata('Lütfen geçerli bir değer giriniz.');
+            return;
+        }
+        try {
+            await okumaEkle(db, devamEden.id, sayfa);
+            await verileriYukle();
+            setOkunanGirdi('');
+            setSayfaHata('');
+            setKartAcik(false);
+        } catch (e) {
+            setSayfaHata('Kaydedilemedi, tekrar dene.');
+        }
+
+
+    }
+    function popupKapat() {
+        setKartAcik(false);
+        setOkunanGirdi('');
+        setSayfaHata('');
+    }
+    async function yeniHedefKaydet() {
+        if (hedefGirdi.trim() === '') {
+            setHedefHata('Hedef boş bırakılamaz.');
+            return;
+        }
+        try {
+            await yapilacakEkle(db, hedefGirdi.trim());
+            await verileriYukle();
+            setHedefGirdi('');
+            setHedefHata('');
+            setHedefAcik(false);
+        } catch (e) {
+            setHedefHata('Kaydedilemedi,tekrar dene');
+        }
+
+    }
+    async function hedefTikle(id) {
+        await yapilacakDegistir(db, id);
+        await verileriYukle();
+
+    }
+
+    const yapilanSayi = yapilacaklar.filter((y) => y.yapildi === 1).length;
+    async function hedefEksilt(id) {
+        await yapilacakSil(db, id);
+        await verileriYukle();
+    }
+    function silmeyiSor(yapilacak) {
+        Alert.alert('Hedef silinsin mi?', yapilacak.metin, [
+            { text: 'Vazgeç', style: 'cancel' },
+            { text: 'Sil', style: 'destructive', onPress: () => hedefEksilt(yapilacak.id) },
+        ]);
     }
 
 
 
+
+
+
     return (
-        <View style={styles.container}>
+        <ScrollView contentContainerStyle={styles.container}>
             <Text style={styles.title}>Merhaba, {route.params.ad}</Text>
             <Text style={styles.subtitle} >Bugünkü ritmin </Text>
             <Text style={styles.sectionTitle}>BUGÜN</Text>
@@ -76,16 +156,42 @@ export default function HomeScreen({ route, navigation }) {
                     )}
                 </View>
             </View>
+            <View style={styles.hedefUst}>
+                <Text style={styles.sectionTitle}>BUGÜNKÜ HEDEFLERİM {yapilanSayi}/{yapilacaklar.length}</Text>
+                <Pressable onPress={() => setHedefAcik(true)}>
+                    <Text style={styles.arti}>+</Text>
+                </Pressable></View>
+            {yapilacaklar.length === 0 &&
+                <Text style={styles.label}>Bugün için hedef eklemedin</Text>
+            }
+            {yapilacaklar.map(yapilacak => (
+                <Pressable key={yapilacak.id} style={styles.yapilacakSatir} onPress={() => hedefTikle(yapilacak.id)}>
+                    <Text style={styles.tik}>{yapilacak.yapildi === 1 ? '✓' : '○'}</Text>
+                    <View style={styles.yaziKutu}>
+                        <Text style={[styles.yapilacakYazi, yapilacak.yapildi === 1 ? styles.yapildiYazi : null]} numberOfLines={1}>
+                            {yapilacak.metin}
+                        </Text>
+                        {yapilacak.yapildi === 1 && <View style={styles.cizgi} />}
+                    </View>
+                    <Pressable style={styles.silDugme} onPress={() => silmeyiSor(yapilacak)} hitSlop={12}>
+                        <Text style={styles.label}>✕</Text>
+                    </Pressable>
+                </Pressable>
+            )
+
+            )}
+            {yapilacaklar.length > 0 && yapilanSayi === yapilacaklar.length && (
+                <Text style={styles.tebrik}>Tebrikler! Bugünkü hedeflerini tamamladın.</Text>
+            )}
             <Text style={styles.sectionTitle}>DEVAM EDEN KİTAP</Text>
             {devamEden ? (
-                <View style={styles.bookCard}>
+                <Pressable style={styles.bookCard} onPress={() => setKartAcik(true)}>
                     <Text style={styles.bookTitle}>{devamEden.ad}</Text>
                     <View style={styles.barBackground}>
-                        <View style={[styles.barFill, { width: `${(devamEden.okunan / devamEden.toplam_sayfa) * 100}%` }]}></View>
+                        <View style={[styles.barFill, { width: `${Math.min((devamEden.okunan / devamEden.toplam_sayfa) * 100, 100)}%` }]}></View>
                     </View>
-
                     <Text style={styles.label}>{devamEden.okunan}/{devamEden.toplam_sayfa}</Text>
-                </View>
+                </Pressable>
             ) : (
                 <View style={styles.bookCard}>
                     <Text style={styles.bookTitle}>Henüz okuduğun bir kitap yok</Text>
@@ -113,10 +219,43 @@ export default function HomeScreen({ route, navigation }) {
                 </View>
                 <Text style={styles.navArrow}>→</Text>
             </Pressable>
-            <Pressable style={styles.button} onPress={cikisYap}>
+            <Pressable style={[styles.button, { marginTop: 'auto' }]} onPress={cikisYap}>
                 <Text style={styles.buttonText}>Çıkış Yap</Text>
             </Pressable>
-        </View>
+            <Modal visible={kartAcik} transparent animationType="fade" onRequestClose={popupKapat}>
+                <View style={styles.popupArka}>
+                    <View style={styles.popup}>
+                        <Text style={styles.bookTitle}>{devamEden?.ad}</Text>
+                        <Text style={styles.label}>{devamEden?.okunan}/{devamEden?.toplam_sayfa} sayfa</Text>
+                        <TextInput style={styles.input} placeholder="Kaç sayfa okudun?" placeholderTextColor="grey" value={okunanGirdi} onChangeText={setOkunanGirdi} keyboardType="number-pad" autoFocus />
+                        {sayfaHata !== '' && <Text style={styles.hata}>{sayfaHata}</Text>}
+                        <Pressable style={styles.button} onPress={sayfaKaydet}>
+                            <Text style={styles.buttonText}>Kaydet</Text>
+                        </Pressable>
+                        <Pressable style={styles.vazgec} onPress={popupKapat}>
+                            <Text style={styles.label}>Vazgeç</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal>
+            <Modal visible={hedefAcik} transparent animationType="fade" onRequestClose={() => setHedefAcik(false)}>
+                <View style={styles.popupArka}>
+                    <View style={styles.popup}>
+                        <Text style={styles.bookTitle}>Yeni hedef</Text>
+                        <TextInput style={styles.input} placeholder="Örn.Matematik testi çöz" placeholderTextColor="grey"
+                            value={hedefGirdi} onChangeText={setHedefGirdi} autoFocus maxLength={40}></TextInput>
+                        {hedefHata !== '' && <Text style={styles.hata}>{hedefHata}</Text>}
+                        <Pressable style={styles.button} onPress={yeniHedefKaydet}>
+                            <Text style={styles.buttonText}>Kaydet</Text>
+                        </Pressable>
+                        <Pressable style={styles.vazgec} onPress={() => setHedefAcik(false)}>
+                            <Text style={styles.label}>Vazgeç</Text>
+                        </Pressable>
+                    </View>
+                </View>
+            </Modal >
+
+        </ScrollView >
 
 
 
@@ -135,7 +274,7 @@ export default function HomeScreen({ route, navigation }) {
 }
 const styles = StyleSheet.create({
     container: {
-        flex: 1,
+        flexGrow: 1,
         padding: 24,
         paddingTop: 70,
     },
@@ -251,5 +390,87 @@ const styles = StyleSheet.create({
         fontWeight: 'normal',
 
     },
+    input: {
+        backgroundColor: '#EEF2FF',
+        borderRadius: 12,
+        padding: 16,
+        marginTop: 12,
+        fontSize: 16,
+    },
+    hata: {
+        color: 'red',
+        marginTop: 12,
+    },
+    popupArka: {
+        flex: 1,
+        backgroundColor: 'rgba(0,0,0,0.5)',
+        padding: 24,
+        paddingTop: 160,
+    },
+    popup: {
+        backgroundColor: 'white',
+        borderRadius: 16,
+        padding: 24,
+    },
+    vazgec: {
+        alignItems: 'center',
+        padding: 12,
+        marginTop: 8,
+    },
+    hedefUst: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+    },
+    arti: {
+        fontSize: 28,
+        color: '#4F46E5',
+        fontWeight: 'bold',
+    },
+    yapilacakSatir: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 8
+    },
+    yapilacakYazi: {
+        fontSize: 16,
+        flexShrink: 1
+    },
+    yapildiYazi: {
+        color: 'grey'
+    },
+    yaziKutu: {
+        flexShrink: 1
+
+    },
+    cizgi: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        marginTop: -5,
+        top: '50%',
+        height: 2,
+        backgroundColor: '#4F46E5'
+
+    },
+    tik: {
+        color: '#4F46E5',
+        fontSize: 22,
+        fontWeight: 'bold',
+        width: 22
+
+    },
+    tebrik: {
+        color: '#059669',
+        fontSize: 16,
+        fontWeight: 'bold',
+        marginTop: 8
+    },
+    silDugme: {
+        marginLeft: 'auto'
+    }
+
+
 
 });

@@ -54,6 +54,20 @@ export async function veritabaniHazirla(db) {
              PRIMARY KEY (kullanici_id,tarih)
           
          );
+    
+          CREATE TABLE IF NOT EXISTS yapilacaklar(
+           id INTEGER PRIMARY KEY,
+           kullanici_id INTEGER NOT NULL REFERENCES kullanicilar(id) ON DELETE CASCADE,
+           metin TEXT NOT NULL,
+           yapildi INTEGER NOT NULL DEFAULT 0,
+           yapilma_saati TEXT,
+           tarih TEXT NOT NULL DEFAULT (date('now','localtime'))
+          
+          
+          
+          
+          
+          );
             CREATE TABLE IF NOT EXISTS kullanicilar(
              id INTEGER PRIMARY KEY,
              ad TEXT NOT NULL,
