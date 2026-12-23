@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { View, Text, TextInput, Pressable } from "react-native";
-import { StyleSheet } from "react-native";
+import { View, Pressable, StyleSheet } from "react-native";
+import { Text, TextInput } from '../components/Yazi';
 import { useSQLiteContext } from 'expo-sqlite';
 import { girisKontrol, oturumAc, oturumGetir } from '../../database/kullanici';
 export default function LoginScreen({ navigation }) {
@@ -96,8 +96,8 @@ const styles = StyleSheet.create({
         padding: 24,
     },
     title: {
+        fontFamily: 'Farro-Bold',
         fontSize: 32,
-        fontWeight: 'bold',
         textAlign: 'center'
     },
     subtitle: {

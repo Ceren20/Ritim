@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../components/Yazi';
 import { useSQLiteContext } from 'expo-sqlite';
 import { emailKayitliMi, kullaniciEkle, oturumAc } from '../../database/kullanici';
 export default function RegisterScreen({ navigation }) {
