@@ -1,10 +1,11 @@
 import { useState, useEffect } from 'react';
-import { View, Text, TextInput, Pressable, StyleSheet, FlatList } from 'react-native';
+import { View, Pressable, StyleSheet, FlatList } from 'react-native';
+import { Text, TextInput } from '../components/Yazi';
 import { useSQLiteContext } from 'expo-sqlite';
 import { kitapEkle, kitaplariGetir, okumaEkle } from '../../database/okuma';
 import { kitapAra } from '../veri/kitapArama';
-import { yazarAdi } from '../veri/yazarAdlari';
-export default function ReadingScreen() {
+import { oturumKapat } from '../../database/kullanici';
+export default function ReadingScreen({ navigation }) {
     const db = useSQLiteContext();
     const [ad, setAd] = useState('');
     const [yazar, setYazar] = useState('');
@@ -16,6 +17,7 @@ export default function ReadingScreen() {
     const [sayfaHata, setSayfaHata] = useState('');
     const [sonuclar, setSonuclar] = useState([]);
     const [aramaMesaj, setAramaMesaj] = useState('');
+    const [seciliSonucId, setSeciliSonucId] = useState(null);
 
     async function listeyiYukle() {
         const kitaplar = await kitaplariGetir(db);
@@ -42,6 +44,9 @@ export default function ReadingScreen() {
             setYazar('');
             setToplamSayfa('');
             setHata('');
+            setSonuclar([]);
+            setAramaMesaj('');
+            setSeciliSonucId(null);
         } catch (e) {
             setHata('Kitap kaydedilemedi,tekrar dene.');
         }
@@ -55,6 +60,7 @@ export default function ReadingScreen() {
             setAramaMesaj('Aranıyor...');
             const bulunanlar = await kitapAra(ad.trim());
             setSonuclar(bulunanlar);
+            setSeciliSonucId(null);
             setAramaMesaj(bulunanlar.length + ' kitap bulundu');
 
 
@@ -67,27 +73,29 @@ export default function ReadingScreen() {
 
     }
     function kitapSec(sonuc) {
-        setAd(sonuc.title);
-        if (sonuc.author_name) {
-            setYazar(yazarAdi(sonuc.author_name[0]));
-        }
-        else {
-            setYazar('');
-        }
-        if (sonuc.number_of_pages_median) {
-            setToplamSayfa(String(sonuc.number_of_pages_median));
-        } else {
-            setToplamSayfa('');
-        }
-        setSonuclar([]);
-        setAramaMesaj('');
+        setAd(sonuc.ad);
+        setYazar(sonuc.yazar);
+        setToplamSayfa(sonuc.sayfa > 0 ? String(sonuc.sayfa) : '');
+        setSeciliSonucId(sonuc.id);
+    }
+    async function cikisYap() {
+        await oturumKapat(db);
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
 
-
+        });
     }
     async function sayfaKaydet() {
         const sayfa = Number(okunanGirdi);
         if (!Number.isInteger(sayfa) || sayfa <= 0) {
             setSayfaHata('Geçerli bir sayfa sayısı gir.');
+            return;
+        }
+        const okunuyor = liste.find(k => k.id === seciliKitapId);
+        const kalan = okunuyor.toplam_sayfa - okunuyor.okunan;
+        if (sayfa > kalan) {
+            setSayfaHata('Lütfen geçerli bir değer giriniz.');
             return;
         }
         try {
@@ -124,15 +132,19 @@ export default function ReadingScreen() {
                         </Pressable>
                         {
                             sonuclar.map((sonuc) => (
-                                <Pressable style={styles.kitapKart} key={sonuc.key} onPress={() => kitapSec(sonuc)}>
-                                    <Text style={styles.kitapAd}>{sonuc.title}</Text>
-                                    {sonuc.number_of_pages_median > 0 &&
-                                        <Text>{sonuc.number_of_pages_median} sayfa</Text>
-                                    }
-                                    {sonuc.author_name &&
-                                        <Text>{yazarAdi(sonuc.author_name[0])}</Text>
-                                    }
+                                <Pressable style={styles.kitapKart} key={sonuc.id} onPress={() => kitapSec(sonuc)}>
+                                    <View style={styles.kitapSatir}>
+                                        <Text style={styles.kitapAd}>{sonuc.ad}</Text>
+
+                                        {sonuc.id === seciliSonucId && (
+                                            <Text style={styles.tik}>✓</Text>
+
+                                        )}
+                                    </View>
+                                    {sonuc.yazar !== '' && <Text>{sonuc.yazar}</Text>}
+                                    {sonuc.sayfa > 0 && <Text>{sonuc.sayfa} sayfa</Text>}
                                 </Pressable>
+
                             ))
                         }
 
@@ -162,7 +174,13 @@ export default function ReadingScreen() {
                 keyExtractor={(kitap) => String(kitap.id)}
                 renderItem={({ item }) => (
                     <Pressable style={[styles.kitapKart, item.id === seciliKitapId ? styles.seciliKart : null]} onPress={() => setSeciliKitapId(item.id)}>
-                        <Text style={styles.kitapAd}>{item.ad}</Text>
+                        <View style={styles.kitapSatir}>
+                            <Text style={styles.kitapAd}>{item.ad}</Text>
+                            {item.id === seciliKitapId && (
+                                <Text style={styles.tik}>✓</Text>
+
+                            )}
+                        </View>
                         {item.yazar !== '' && <Text>{item.yazar}</Text>}
                         <Text>{item.okunan}/{item.toplam_sayfa} sayfa</Text>
                         {item.id === seciliKitapId && (
@@ -178,6 +196,10 @@ export default function ReadingScreen() {
                 )}
                 ListEmptyComponent={<Text>Henüz kitap eklemedin.</Text>}
             />
+            <Pressable style={[styles.button, { marginTop: 'auto' }]} onPress={cikisYap}>
+                <Text style={styles.buttonText}>Çıkış Yap</Text>
+            </Pressable>
+
 
         </View >
 
@@ -226,10 +248,21 @@ const styles = StyleSheet.create({
     kitapAd: {
         fontSize: 18,
         fontWeight: 'bold',
+        flexShrink: 1,
     },
     seciliKart: {
         borderWidth: 2,
         borderColor: '#4F46E5',
+
+    },
+    kitapSatir: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+    },
+    tik: {
+        color: '#4F46E5',
+        fontSize: 22,
+        fontWeight: 'bold',
 
     }
 

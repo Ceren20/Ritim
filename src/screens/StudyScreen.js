@@ -1,9 +1,11 @@
-import { View, Text, TextInput, Pressable, StyleSheet, FlatList } from 'react-native';
+import { View, Pressable, StyleSheet, FlatList } from 'react-native';
+import { Text, TextInput } from '../components/Yazi';
 import { dersEkle, dersleriGetir, calismaEkle, bugunHedefGetir, hedefKaydet } from '../../database/calisma';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { gruplar } from '../veri/dersListesi';
-export default function StudyScreen() {
+import { oturumKapat } from '../../database/kullanici';
+export default function StudyScreen({ navigation }) {
     const db = useSQLiteContext();
     const [dersAdi, setDersAdi] = useState('');
     const [hata, setHata] = useState('');
@@ -98,6 +100,14 @@ export default function StudyScreen() {
             setIsaretliler([...isaretliler, ad]);/*mevcut dizinin bütün elemanlarını al ...,sonuna ad ekliyor */
         }
     }
+    async function cikisYap() {
+        await oturumKapat(db);
+        navigation.reset({
+            index: 0,
+            routes: [{ name: 'Login' }],
+
+        });
+    }
     async function secilenleriEkle() {
         try {
             await db.withTransactionAsync(async () => {
@@ -138,11 +148,12 @@ export default function StudyScreen() {
                         <TextInput style={styles.input} placeholder='Ders Adı' placeholderTextColor={"grey"} value={dersAdi} onChangeText={setDersAdi}></TextInput>
                         {hata !== '' && <Text style={styles.hata}>{hata}</Text>}
                         <Pressable style={styles.button} onPress={dersKaydet}><Text style={styles.buttonText}>Ders ekle</Text></Pressable>
-                        <Pressable style={[styles.cip, { marginTop: 12, alignSelf: 'flex-start' }]} onPress={() => setHazirAcik(!hazirAcik)}>
-                            <Text>{hazirAcik ? 'Hazır listeyi kapat' : 'Hazır listeden ekle'}</Text>
-                        </Pressable>
+                        {dersler.length > 0 && (
+                            <Pressable style={[styles.cip, { marginTop: 12, alignSelf: 'flex-start' }]} onPress={() => setHazirAcik(!hazirAcik)}>
+                                <Text>{hazirAcik ? 'Hazır listeyi kapat' : 'Hazır listeden ekle'}</Text>
+                            </Pressable>
 
-
+                        )}
 
                         {
                             (dersler.length === 0 || hazirAcik) && (
@@ -220,6 +231,9 @@ export default function StudyScreen() {
                 )}
                 ListEmptyComponent={<Text>Henüz ders eklemedin.</Text>}
             />
+            <Pressable style={[styles.button, { marginTop: 'auto' }]} onPress={cikisYap}>
+                <Text style={styles.buttonText}>Çıkış Yap</Text>
+            </Pressable>
 
         </View >
 

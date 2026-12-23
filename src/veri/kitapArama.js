@@ -1,11 +1,16 @@
 export async function kitapAra(aranan) {
-    const adres = 'https://openlibrary.org/search.json?q=' + encodeURIComponent(aranan) + '&limit=5&fields=key,title,author_name,number_of_pages_median'
+    const adres = 'https://www.googleapis.com/books/v1/volumes?q=' + encodeURIComponent(aranan)
+        + '&langRestrict=tr&printType=books&maxResults=5&key=' + process.env.EXPO_PUBLIC_GOOGLE_BOOKS_KEY;
     const cevap = await fetch(adres);
     if (!cevap.ok) {
         throw new Error('Kitaplar getirilemedi');
-    } else {
-        const veri = await cevap.json();
-        return veri.docs;
     }
-
+    const veri = await cevap.json();
+    const kitaplar = veri.items || [];
+    return kitaplar.map((kitap) => ({
+        id: kitap.id,
+        ad: kitap.volumeInfo.title,
+        yazar: kitap.volumeInfo.authors ? kitap.volumeInfo.authors[0].trim() : '',
+        sayfa: kitap.volumeInfo.pageCount || 0,
+    }));
 }
