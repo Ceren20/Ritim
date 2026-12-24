@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../components/Yazi';
 import { useSQLiteContext } from 'expo-sqlite';
-import { emailKayitliMi, kullaniciEkle, oturumAc } from '../../database/kullanici';
+import { emailKayitliMi, grupKaydet, kullaniciEkle, oturumAc } from '../../database/kullanici';
+import { gruplar } from '../veri/dersListesi';
+import { oturumKapat } from '../../database/kullanici';
 export default function RegisterScreen({ navigation }) {
 
   const db = useSQLiteContext();
@@ -11,6 +13,8 @@ export default function RegisterScreen({ navigation }) {
   const [password, setPassword] = useState('');
   const [passwordTekrar, setPasswordTekrar] = useState('');
   const [hata, setHata] = useState('');
+  const [seciliTur, setSeciliTur] = useState(null);
+  const [seciliGrupId, setSeciliGrupId] = useState(null);
 
 
 
@@ -44,6 +48,7 @@ export default function RegisterScreen({ navigation }) {
       }
       const yeniId = await kullaniciEkle(db, ad.trim(), temizEmail, password);
       await oturumAc(db, yeniId);
+      await grupKaydet(db, seciliGrupId);
       setEmail('');
 
     } catch (e) {
@@ -60,6 +65,11 @@ export default function RegisterScreen({ navigation }) {
   }
   function giriseGit() {
     navigation.goBack();
+
+  }
+  function turSec(tur) {
+    setSeciliTur(tur);
+    setSeciliGrupId(null);
 
   }
 
@@ -101,6 +111,24 @@ export default function RegisterScreen({ navigation }) {
         secureTextEntry
         autoCapitalize="none"
       />
+      <Text style={styles.subtitle}>Ne çalışıyorsun? (isteğe bağlı)</Text>
+      <View style={styles.row}>
+      <Pressable style={[styles.cip, seciliTur === 'okul' ? styles.seciliCip : null]} onPress={() => turSec('okul')}><Text>Okul</Text></Pressable>
+      <Pressable style={[styles.cip, seciliTur === 'sinav' ? styles.seciliCip : null]} onPress={() => turSec('sinav')}><Text>Sınav</Text></Pressable>
+    </View>
+      {seciliTur && (
+        <View style={styles.cipler}>
+          {gruplar.filter((grup) => grup.tur === seciliTur).map((grup) => (
+            <Pressable
+              key={grup.id}
+              style={[styles.cip, seciliGrupId === grup.id ? styles.seciliCip : null]}
+              onPress={() => setSeciliGrupId(grup.id)}
+            >
+              <Text>{grup.ad}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {hata !== '' && <Text style={styles.error}>{hata}</Text>}
       <Pressable style={styles.button} onPress={kayitOl}>
         <Text style={styles.buttonText}>Kayıt Ol</Text>
@@ -164,6 +192,32 @@ const styles = StyleSheet.create({
     marginTop: 16,
 
 
-  }
+  }, cip: {
+    backgroundColor: '#EEF2FF',
+    borderRadius: 20,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+
+  },
+  seciliCip: {
+    backgroundColor: '#C7D2FE',
+    borderWidth: 2,
+    borderColor: '#4F46E5',
+
+
+  },
+  cipler: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+    marginTop: 12,
+
+  },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: 12,
+    marginTop: 12,
+  },
 
 });

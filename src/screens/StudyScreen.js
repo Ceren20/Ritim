@@ -4,7 +4,7 @@ import { dersEkle, dersleriGetir, calismaEkle, bugunHedefGetir, hedefKaydet, der
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { gruplar } from '../veri/dersListesi';
-import { oturumKapat } from '../../database/kullanici';
+import { grupKaydet, oturumKapat, grupGetir } from '../../database/kullanici';
 export default function StudyScreen({ navigation }) {
     const db = useSQLiteContext();
     const [dersAdi, setDersAdi] = useState('');
@@ -27,6 +27,7 @@ export default function StudyScreen({ navigation }) {
     useEffect(() => { /* belirli koşullarda yan etkileri çalıştırır,ekran acılınca dbden veri cekmek gibi*/
         listeyiYukle();
         hedefiYukle();
+        grubumuYukle();
     }, []); /* [] sayfa ilk açıldığğında bir kez çalış */
     async function dersKaydet() {
         if (dersAdi.trim() === '') {/*trim her zaman metin döndürür null olmuyor burada */
@@ -120,7 +121,7 @@ export default function StudyScreen({ navigation }) {
 
             });
             await listeyiYukle();
-            turSec(null);
+            await grupKaydet(db, seciliGrup.id);
             setHazirAcik(false);
             setHata('');
         } catch (e) {
@@ -137,6 +138,14 @@ export default function StudyScreen({ navigation }) {
             { text: 'Vazgeç', style: 'cancel' },
             { text: 'Sil', style: 'destructive', onPress: () => dersiSil(ders.id) },
         ]);
+    }
+    async function grubumuYukle() {
+        const grupId = await grupGetir(db);
+        const grup = gruplar.find((g) => g.id === grupId);
+        if (grup) {
+            setHazirTur(grup.tur);
+            grupSec(grup);
+        }
     }
 
 
@@ -171,11 +180,13 @@ export default function StudyScreen({ navigation }) {
                             (dersler.length === 0 || hazirAcik) && (
                                 <View>
                                     <Text style={styles.sectionTitle}>HAZIR DERS LİSTESİ</Text>
-                                    <View style={styles.row}>
-                                        <Pressable style={[styles.cip, hazirTur === 'okul' ? styles.seciliCip : null]} onPress={() => turSec('okul')}><Text>Okul</Text></Pressable>
-                                        <Pressable style={[styles.cip, hazirTur === 'sinav' ? styles.seciliCip : null]} onPress={() => turSec('sinav')}><Text>Sınav</Text></Pressable>
-                                    </View>
-                                    {hazirTur && (
+                                    {!seciliGrup && (
+                                        <View style={styles.row}>
+                                            <Pressable style={[styles.cip, hazirTur === 'okul' ? styles.seciliCip : null]} onPress={() => turSec('okul')}><Text>Okul</Text></Pressable>
+                                            <Pressable style={[styles.cip, hazirTur === 'sinav' ? styles.seciliCip : null]} onPress={() => turSec('sinav')}><Text>Sınav</Text></Pressable>
+                                        </View>
+                                    )}
+                                    {hazirTur && !seciliGrup && (
                                         <View style={styles.cipler}>
                                             {gruplar.filter((grup) => grup.tur === hazirTur).map((grup) => (
                                                 <Pressable
@@ -188,8 +199,14 @@ export default function StudyScreen({ navigation }) {
                                             ))}
                                         </View>
                                     )}
-                                    {seciliGrup && <Text style={styles.mesaj}>Seçilen: {seciliGrup.ad}</Text>}
-
+                                    {seciliGrup && (
+                                        <View style={styles.dersSatir}>
+                                            <Text style={styles.mesaj}>Seçilen: {seciliGrup.ad}</Text>
+                                            <Pressable onPress={() => turSec(null)} hitSlop={12}>
+                                                <Text style={styles.mesaj}>Değiştir</Text>
+                                            </Pressable>
+                                        </View>
+                                    )}
                                     {seciliGrup && (
                                         <View style={styles.cipler}>
                                             {[...seciliGrup.dersler, ...seciliGrup.digerDersler].map((ad) => (

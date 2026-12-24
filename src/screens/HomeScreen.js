@@ -211,6 +211,14 @@ export default function HomeScreen({ route, navigation }) {
                 </View>
                 <Text style={styles.navArrow}>→</Text>
             </Pressable>
+            <Pressable style={[styles.navCard, { backgroundColor: '#B45309' }]} onPress={() => navigation.navigate('Statistics')}>
+                <Text style={styles.navIcon}>📊</Text>
+                <View style={styles.navTextBox}>
+                    <Text style={styles.navTitle}>İstatistik</Text>
+                    <Text style={styles.navSubtitle}>Son 7 gününü gör</Text>
+                </View>
+                <Text style={styles.navArrow}>→</Text>
+            </Pressable>
             <Pressable style={[styles.navCard, { backgroundColor: '#059669' }]} onPress={() => navigation.navigate('Study')}>
 
                 <Text style={styles.navIcon}>🎯</Text>

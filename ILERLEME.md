@@ -45,7 +45,7 @@ Kayıt ve giriş artık veritabanını kullanıyor (`database/kullanici.js`).
   - Ana sayfada "Çıkış Yap." butonu: `oturumKapat` + `navigation.reset` ile giriş ekranı.
 
 **8 tamamen bitti.** Commit `3f73957` ile GitHub'a gönderildi (2026-12-21).
-Sonra 6 ve 9 bitti; 7 de 2026-12-22'de bitti; aşağıda "12" başlığında "DÖNÜNCE BURADAN BAŞLA" yazan yere bak.
+Sonra 6 ve 9 bitti; 7 de 2026-12-22'de bitti; aşağıda "DÖNÜNCE BURADAN BAŞLA" yazan yere bak.
 
 ### Çalışma şekli
 - Kodu kullanıcı kendisi yazıyor: adımlar tarif ediliyor, sonra dosya okunup kontrol ediliyor.
@@ -142,12 +142,12 @@ Bilinen eksikler: bazı sonuçlarda sayfa sayısı yok, yabancı yazar adı kend
 ### 11: Kayıtlara saat ekleme ve devam eden kitap ✅ (2026-12-22)
 Saat, süpervizörün isteğiyle eklendi. "Bugün" sorguları bozulmasın diye `tarih` değişmedi, ayrı `saat` sütunu açıldı.
 - **11A:** ✅ `database.js`: göç sürüm 3, `kitaplar`, `okuma_kayitlari`, `calisma_kayitlari` tablolarına `ALTER TABLE` ile
-  `saat TEXT`. Veriler silinmedi; eski kayıtların saati boş. Sonraki göç sürüm 4 olmalı.
+  `saat TEXT`. Veriler silinmedi; eski kayıtların saati boş. (Sürüm 4'ü 15A kullandı.)
 - **11B:** ✅ (node:sqlite ile denendi) `kitapEkle`, `okumaEkle`, `calismaEkle` saati `time('now','localtime')` ile yazıyor.
 - **11C:** ✅ (emülatörde görüldü) `kitaplariGetir` sıralaması `MAX(o.id) DESC, k.id DESC`: devam eden kitap artık en son
   sayfa kaydedilen kitap. Hiç okunmamış kitaplar listede altta kalır.
 
-### 12: Okuma sayfası düzeltmeleri 🔨
+### 12: Okuma sayfası düzeltmeleri ✅
 - **12A:** ✅ (2026-12-22, emülatörde görüldü) Form, `FlatList`'in `ListHeaderComponent`'ine alındı, sayfa kayıyor.
 - **12B:** ✅ (2026-12-22, node ile gerçek aramalarda denendi; kod kullanıcının isteğiyle hazır verildi) `src/veri/yazarAdlari.js`:
   Open Library bazı yazarları Kiril gönderiyor, API'de dil ayarı işe yaramadı. `yazarAdi(ad)` sözlükten Türkçe adı bulur,
@@ -161,7 +161,7 @@ Saat, süpervizörün isteğiyle eklendi. "Bugün" sorguları bozulmasın diye `
 - **12H:** Seçilen kitapta ve arama sonucunda ✓. Kod okundu, emülatörde denenmedi.
 - **12I:** ✅ Ana sayfadaki taşan kitap çubuğu düzeltildi, `yazarAdlari.js` silindi.
 
-### 13: Günlük hedef checklist'i 📋 (2026-12-23'te kararlaştırıldı)
+### 13: Günlük hedef checklist'i ✅ (2026-12-23'te kararlaştırıldı)
 Sayfa ve dakika kartları kalıyor, checklist ana sayfada onların altına, "DEVAM EDEN KİTAP"ın üstüne geliyor.
 - **13A:** ✅ `yapilacaklar` tablosu (metin, tarih, yapildi, yapilma_saati, kullanıcı). `gunluk_hedefler` adı sayfa/dakika hedeflerinde kullanılıyor.
   Yeni tablo olduğu için `CREATE TABLE IF NOT EXISTS` yeter, göç gerekmez.
@@ -181,12 +181,29 @@ Sayfa ve dakika kartları kalıyor, checklist ana sayfada onların altına, "DEV
 - **14C:** Kitap (`kitapSil`) ve ders (`dersSil`) silme, `Alert` ile soruyor. Kayıtlar `ON DELETE CASCADE` ile siliniyor
   (node:sqlite ile denendi), yani bugünkü toplamlar da azalır.
 
+### 15: Öğrenci türünü kayıtta almak 🔨 (2026-12-23'te kararlaştırıldı)
+Kullanıcı kaydolurken sınıfını ya da sınavını seçiyor (isteğe bağlı), Çalışma sayfası o grubun derslerini hazır getiriyor.
+- **15A:** ✅ (node:sqlite ile eski veri ve yeni kurulumda denendi) Göç **sürüm 4**: `kullanicilar.grup_id TEXT` (ör. `ortaokul-6`,
+  `dersListesi.js`'teki `id`). `kullanici.js`: `grupGetir(db)`, `grupKaydet(db, grupId)`. Sonraki göç sürüm 5 olmalı.
+- **15B:** `RegisterScreen.js`: isteğe bağlı Okul/Sınav ve sınıf seçimi, `kayitOl` içinde `grupKaydet`. Kod tamam, emülatörde denenecek.
+- **15C:** `StudyScreen.js`: `grubumuYukle` kayıtlı grubu seçili ve işaretli getiriyor; grup belliyse düğmeler gizli, "Değiştir" ile açılıyor.
+  Dersler eklenince `grupKaydet` yeni seçimi saklıyor. Kod tamam, emülatörde denenecek (6. sınıf deneme hesabı).
+- **15D:** `ReadingScreen.js`: aramada kitap seçilince diğer sonuçlar gizleniyor, tekrar dokununca geri geliyor;
+  "Çıkış Yap" listenin sonunda (`ListFooterComponent`). Çalışma sayfasında "Çıkış Yap" hâlâ altta sabit.
+
+### 16: İstatistik sayfası ✅ (2026-12-24)
+
+- **16A:** `StatisticsScreen.js`, `AppNavigator` içinde `Statistics` yolu, ana sayfada turuncu kart, sayfada Çıkış Yap.
+- **16B:** `database/istatistik.js`: `haftalikSayfa`, `haftalikDakika` (`GROUP BY tarih`, son 7 gün), `bosGunleriDoldur` (kayıtsız günlere 0). node:sqlite ile denendi.
+- **16C:** `View` ile çubuk grafikler: sayfa mor, dakika yeşil. Emülatörde görüldü.
+- **16D:** Biten kitap ve tamamlanan hedef kartları. Biten kitap emülatörde görüldü; hedef sayısının sorgusu denendi, ekranda son kez bakılacak.
+
 ## Sıradakiler 📋
 - **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
-    Tür kaydedilmiyor (2026-12-21 kararı). İleride kaydedilirse göç sürüm 4 olmalı (2'yi 9A, 3'ü 11A kullandı).
+    Tür kaydedilmiyordu (2026-12-21 kararı); 2026-12-23'te değişti, bkz. 15.
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- 👈 **DÖNÜNCE BURADAN BAŞLA:** istatistik sayfası (`src/screens/StatisticsScreen.js` boş duruyor, menüye de eklenmedi).
+- 👈 **DÖNÜNCE BURADAN BAŞLA:** 15'i emülatörde dene (6. sınıfla kayıt → hazır dersler → ekle, "Değiştir", kitap sonucu gizleme); sonra sıradaki özelliği seç (seri, kronometre).
 - Sonrası için öneriler: seri, kronometre, hatırlatma bildirimi.

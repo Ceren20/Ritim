@@ -90,4 +90,11 @@ export async function veritabaniHazirla(db) {
     PRAGMA user_version = 3;
   `);
   }
+  if (surum.user_version < 4) {
+    await db.execAsync(`
+      ALTER TABLE kullanicilar ADD COLUMN grup_id TEXT;
+  
+    PRAGMA user_version = 4;
+  `);
+  }
 }

@@ -73,10 +73,16 @@ export default function ReadingScreen({ navigation }) {
 
     }
     function kitapSec(sonuc) {
+        if (sonuc.id === seciliSonucId) {
+            setSeciliSonucId(null);
+            return;
+        }
         setAd(sonuc.ad);
         setYazar(sonuc.yazar);
         setToplamSayfa(sonuc.sayfa > 0 ? String(sonuc.sayfa) : '');
         setSeciliSonucId(sonuc.id);
+
+
     }
     async function cikisYap() {
         await oturumKapat(db);
@@ -141,7 +147,7 @@ export default function ReadingScreen({ navigation }) {
                             <Text style={styles.buttonText}>Kitap Ara</Text>
                         </Pressable>
                         {
-                            sonuclar.map((sonuc) => (
+                            sonuclar.filter((s) => seciliSonucId === null || s.id === seciliSonucId).map((sonuc) => (
                                 <Pressable style={styles.kitapKart} key={sonuc.id} onPress={() => kitapSec(sonuc)}>
                                     <View style={styles.kitapSatir}>
                                         <Text style={styles.kitapAd}>{sonuc.ad}</Text>
@@ -211,10 +217,12 @@ export default function ReadingScreen({ navigation }) {
                     </Pressable>
                 )}
                 ListEmptyComponent={<Text>Henüz kitap eklemedin.</Text>}
+                ListFooterComponent={
+                    <Pressable style={styles.button} onPress={cikisYap}>
+                        <Text style={styles.buttonText}>Çıkış Yap</Text>
+                    </Pressable>
+                }
             />
-            <Pressable style={[styles.button, { marginTop: 'auto' }]} onPress={cikisYap}>
-                <Text style={styles.buttonText}>Çıkış Yap</Text>
-            </Pressable>
 
 
         </View >

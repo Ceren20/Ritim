@@ -57,3 +57,14 @@ export async function oturumKapat(db) {
     );
 
 }
+export async function grupGetir(db){
+    const sonuc=await db.getFirstAsync(
+        `SELECT grup_id FROM kullanicilar WHERE id=(SELECT kullanici_id FROM oturum)`
+    );
+    return sonuc.grup_id;
+}
+export async function grupKaydet(db,grupId){
+    await db.runAsync(
+        `UPDATE kullanicilar SET grup_id=? WHERE id=(SELECT kullanici_id FROM oturum)`,grupId
+    )
+}
