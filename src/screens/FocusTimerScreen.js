@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { View, Pressable, ScrollView, StyleSheet } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
-import { Text } from '../components/Yazi';
+import { Text, TextInput } from '../components/Yazi';
 import { dersleriGetir, calismaEkle } from '../../database/calisma';
+import { yapilacakEkle, yapilacaklariGetir, yapilacakSil,yapilacakDegistir } from '../../database/yapilacaklar';
 
 const sureler = [25, 45, 60, 0]; // 0 = Serbest
 
@@ -15,10 +16,37 @@ export default function FocusTimerScreen({ navigation }) {
     const [gecenSaniye, setGecenSaniye] = useState(0);
     const [calisiyor, setCalisiyor] = useState(false);
     const [mesaj, setMesaj] = useState('');
+    const [gorevler, setGorevler] = useState([]);
+    const [gorevGirdi, setGorevGirdi] = useState('');
 
     async function dersleriYukle() {
         const liste = await dersleriGetir(db);
         setDersler(liste);
+    }
+    async function gorevleriYukle(dersId) {
+        const gorevListe = await yapilacaklariGetir(db, dersId);
+        setGorevler(gorevListe);
+    }
+    async function gorevEkle() {
+        if (seciliDers === null) {
+            setMesaj('Ders seçili değil');
+            return;
+        }
+        if (gorevGirdi.trim() === '') return;
+        await yapilacakEkle(db, gorevGirdi.trim(), seciliDers.id);
+        gorevleriYukle(seciliDers.id);
+        setGorevGirdi('');
+
+    }
+    async function gorevTikle(id) {
+        await yapilacakDegistir(db, id);
+        await gorevleriYukle(seciliDers.id);
+
+    }
+    async function gorevSil(id) {
+        await yapilacakSil(db, id);
+        await gorevleriYukle(seciliDers.id);
+
     }
     function sureyiYaz() {
         const saniye = seciliSure === 0 ? gecenSaniye : Math.max(0, seciliSure * 60 - gecenSaniye);
@@ -71,9 +99,13 @@ export default function FocusTimerScreen({ navigation }) {
         }, 1000);
         return () => clearInterval(sayac);
     }, [calisiyor]);/*çalışıyor her değiştiğinde çalışır */
+    useEffect(() => {
+        if (!seciliDers) return;
+        gorevleriYukle(seciliDers.id);
+    }, [seciliDers]);
     const kilitli = calisiyor || gecenSaniye > 0;
     return (
-        <ScrollView contentContainerStyle={styles.container}>
+        <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
             <Text style={styles.baslik}>Seçili Ders</Text>
             <View style={styles.cipler}>
                 {dersler.map((ders) => (
@@ -121,11 +153,29 @@ export default function FocusTimerScreen({ navigation }) {
                 <Pressable style={styles.yuvarlakButon} onPress={bitir}>
                     <Text style={{ fontSize: 22 }}>✓</Text>
                 </Pressable>
-
-
-
             </View>
             {mesaj !== '' && <Text style={styles.mesaj}>{mesaj}</Text>}
+            <Text style={styles.baslik}>Görevler</Text>
+            <TextInput style={styles.input} placeholder="Örn.Matematik testi çöz" placeholderTextColor="grey"
+                value={gorevGirdi} onChangeText={setGorevGirdi} maxLength={40}></TextInput>
+            <Pressable style={styles.anaButon} onPress={gorevEkle}>
+                <Text style={styles.seciliCipYazi}>Görev Ekle</Text></Pressable>
+            {gorevler.map((gorev) => (
+                <Pressable key={gorev.id} style={styles.yapilacakSatir} onPress={() => gorevTikle(gorev.id)}>
+                    <Text style={styles.tik}>{gorev.yapildi === 1 ? '✓' : '○'}</Text>
+                    <View style={styles.yaziKutu}>
+                        <Text style={[styles.yapilacakYazi, gorev.yapildi === 1 ? styles.yapildiYazi : null]} numberOfLines={1}>
+                            {gorev.metin}
+                        </Text>
+                        {gorev.yapildi === 1 && <View style={styles.cizgi} />}
+                    </View>
+                    <Pressable style={styles.silDugme} onPress={() => gorevSil(gorev.id)} hitSlop={12}>
+                        <Text style={styles.label}>✕</Text>
+                    </Pressable>
+                </Pressable>
+            ))}
+            {gorevler.length === 0 && <Text style={styles.mesaj}>Bu ders için görev yok</Text>}
+
         </ScrollView>
     );
 }
@@ -186,13 +236,15 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         gap: 16,
-        marginTop: 32
+        marginTop: 32,
+        marginBottom:24
     },
     anaButon: {
         backgroundColor: '#059669',
         borderRadius: 28,
         paddingVertical: 16,
-        paddingHorizontal: 24
+        paddingHorizontal: 24,
+        justifyContent: 'center'
     },
     yuvarlakButon:
     {
@@ -203,4 +255,54 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
     },
+    input: {
+        backgroundColor: '#EEF2FF',
+        borderRadius: 12,
+        padding: 16,
+        marginTop: 12,
+        fontSize: 16,
+        marginBottom:12
+    },
+    yapilacakSatir: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: 12,
+        paddingVertical: 8
+    },
+    yapilacakYazi: {
+        fontSize: 16,
+        flexShrink: 1
+    },
+    yapildiYazi: {
+        color: 'grey'
+    },
+    yaziKutu: {
+        flexShrink: 1
+
+    },
+    cizgi: {
+        position: 'absolute',
+        left: 0,
+        right: 0,
+        marginTop: -5,
+        top: '50%',
+        height: 2,
+        backgroundColor: '#4F46E5'
+
+    },
+    tik: {
+        color: '#4F46E5',
+        fontSize: 22,
+        fontWeight: 'bold',
+        width: 22
+
+    },
+    label: {
+        color: 'grey',
+        marginTop: 4,
+
+    },
+    silDugme: {
+        marginLeft: 'auto'
+    }
 });

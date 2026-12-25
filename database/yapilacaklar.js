@@ -1,7 +1,7 @@
-export async function yapilacakEkle(db, metin) {
+export async function yapilacakEkle(db, metin, ders = null) {
     await db.runAsync(
-        `INSERT INTO yapilacaklar(kullanici_id,metin) VALUES 
-        ((SELECT kullanici_id FROM oturum),?)`, metin
+        `INSERT INTO yapilacaklar(kullanici_id,metin,ders_id) VALUES 
+        ((SELECT kullanici_id FROM oturum),?,?)`, metin, ders
 
     );
 
@@ -31,4 +31,16 @@ export async function yapilacakDegistir(db, id) {
 
 
     )
+}
+export async function yapilacaklariGetir(db, dersId) {
+    const sonuc = await db.getAllAsync(
+        `SELECT * FROM yapilacaklar
+         WHERE tarih=date('now','localtime') AND  ders_id=? ORDER BY id
+        
+        `,dersId
+
+    )
+    return sonuc;
+
+
 }

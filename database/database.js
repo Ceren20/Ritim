@@ -97,4 +97,11 @@ export async function veritabaniHazirla(db) {
     PRAGMA user_version = 4;
   `);
   }
+  if (surum.user_version < 5) {
+    await db.execAsync(`
+    ALTER TABLE yapilacaklar ADD COLUMN ders_id INTEGER REFERENCES dersler(id) ON DELETE CASCADE;
+
+    PRAGMA user_version = 5;
+  `);
+  }
 }
