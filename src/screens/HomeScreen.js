@@ -3,7 +3,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { useSQLiteContext } from 'expo-sqlite';
 import { View, StyleSheet, Pressable, Modal, ScrollView, Alert } from 'react-native';
 import { Text, TextInput } from '../components/Yazi';
-import { bugunCalisilanDakika, bugunHedefGetir } from '../../database/calisma';
+import { bugunCalisilanDakika, bugunHedefGetir,dersleriGetir } from '../../database/calisma';
 import { bugunOkunanSayfa, kitaplariGetir, okumaEkle } from '../../database/okuma';
 import { oturumKapat } from '../../database/kullanici';
 import { bugunYapilacaklar, yapilacakDegistir, yapilacakEkle, yapilacakSil } from '../../database/yapilacaklar';
@@ -22,6 +22,8 @@ export default function HomeScreen({ route, navigation }) {
     const [hedefAcik, setHedefAcik] = useState(false);
     const [hedefGirdi, setHedefGirdi] = useState('');
     const [hedefHata, setHedefHata] = useState('');
+    const [dersler, setDersler] = useState([]);
+    const [hedefDers, setHedefDers] = useState(null);
 
     async function verileriYukle() {
         const sayfa = await bugunOkunanSayfa(db);
@@ -35,6 +37,9 @@ export default function HomeScreen({ route, navigation }) {
         setDevamEden(okunuyor ?? null);
         const liste = await bugunYapilacaklar(db);
         setYapilacaklar(liste);
+        const dersListe = await dersleriGetir(db);
+        setDersler(dersListe);
+
 
 
     }
@@ -89,11 +94,12 @@ export default function HomeScreen({ route, navigation }) {
             return;
         }
         try {
-            await yapilacakEkle(db, hedefGirdi.trim());
+            await yapilacakEkle(db, hedefGirdi.trim(), hedefDers);
             await verileriYukle();
             setHedefGirdi('');
             setHedefHata('');
             setHedefAcik(false);
+            setHedefDers(null);
         } catch (e) {
             setHedefHata('Kaydedilemedi,tekrar dene');
         }
@@ -170,7 +176,7 @@ export default function HomeScreen({ route, navigation }) {
                     <Text style={styles.tik}>{yapilacak.yapildi === 1 ? '✓' : '○'}</Text>
                     <View style={styles.yaziKutu}>
                         <Text style={[styles.yapilacakYazi, yapilacak.yapildi === 1 ? styles.yapildiYazi : null]} numberOfLines={1}>
-                            {yapilacak.metin}
+                            {yapilacak.ders_ad ? `${yapilacak.ders_ad}: ${yapilacak.metin}` : yapilacak.metin}
                         </Text>
                         {yapilacak.yapildi === 1 && <View style={styles.cizgi} />}
                     </View>
@@ -253,6 +259,17 @@ export default function HomeScreen({ route, navigation }) {
                         <Text style={styles.bookTitle}>Yeni hedef</Text>
                         <TextInput style={styles.input} placeholder="Örn.Matematik testi çöz" placeholderTextColor="grey"
                             value={hedefGirdi} onChangeText={setHedefGirdi} autoFocus maxLength={40}></TextInput>
+                        <View style={styles.cipler}>
+                            {dersler.map((ders) => (
+                                <Pressable
+                                    key={ders.id}
+                                    style={[styles.cip, hedefDers === ders.id && styles.seciliCip]}
+                                    onPress={() => setHedefDers(hedefDers === ders.id ? null : ders.id)}
+                                >
+                                    <Text style={hedefDers === ders.id && styles.seciliCipYazi}>{ders.ad}</Text>
+                                </Pressable>
+                            ))}
+                        </View>
                         {hedefHata !== '' && <Text style={styles.hata}>{hedefHata}</Text>}
                         <Pressable style={styles.button} onPress={yeniHedefKaydet}>
                             <Text style={styles.buttonText}>Kaydet</Text>
@@ -478,7 +495,25 @@ const styles = StyleSheet.create({
     },
     silDugme: {
         marginLeft: 'auto'
-    }
+    },
+    cipler: {
+        flexDirection: 'row',
+        flexWrap: 'wrap',
+        gap: 8,
+        justifyContent: 'center'
+    },
+    cip: {
+        backgroundColor: '#E5E7EB',
+        borderRadius: 20,
+        paddingVertical: 8,
+        paddingHorizontal: 14
+    },
+    seciliCip: {
+        backgroundColor: '#059669'
+    },
+    seciliCipYazi: {
+        color: 'white'
+    },
 
 
 

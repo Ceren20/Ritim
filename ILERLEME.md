@@ -207,10 +207,18 @@ Ana sayfadaki Çalışma kartı artık `FocusTimerScreen.js`'e (`FocusTimer`) gi
 - **17D:** ✅ Süre başlayınca ders ve süre düğmeleri kilitli (`kilitli`). Kod okundu, ekranda ayrıca görülmedi.
 - **17E:** ✅ Süre 00:00 olunca sayaç duruyor, "Süre doldu! ✓ ile kaydet" yazıyor. Kod okundu, ekranda ayrıca görülmedi.
 - **17F:** ❌ İptal: "Bu hafta" toplamı eklenmeyecek, son 7 gün zaten İstatistik sayfasında (kullanıcı kararı, 2026-12-25).
-- **17G:** ✅ Derse görev ekleme, tikleme, silme (`yapilacaklar.ders_id`, göç **sürüm 5**). Tikli görev emülatörde görüldü (2026-12-25); silme ve ana sayfada görünmesi ekranda ayrıca görülmedi. Kalan: "Görev Ekle" yazısını ortalamak (`anaButon` → `alignItems`), ana sayfada hedefin yanında ders adı.
+- **17G:** ✅ Derse görev ekleme, tikleme, silme (`yapilacaklar.ders_id`, göç **sürüm 5**). Tikli görev emülatörde görüldü (2026-12-25); silme ve ana sayfada görünmesi ekranda ayrıca görülmedi. Ana sayfada hedefin yanında ders adı (`Fizik: TEST ÇÖZ`) emülatörde görüldü ✅. Ana sayfadaki + popup'ında ders seçimi (`hedefDers`) yazıldı, kod okundu; dersiz hedef ekranda ayrıca denenmedi.
 - **17H:** Bugün çalışılacak dersleri seçme; düğmelerde yalnızca onlar görünsün.
-- **17I:** Eski sayfadaki hedef kutularına başlık: "Çalışma (dakika)", "Okuma (sayfa)".
+- **17I:** ✅ Eski sayfadaki hedef kutularına başlık: "Çalışma (dakika)", "Okuma (sayfa)".
 - Ayrıca: Çalışma sayfasında (Study) "Çıkış Yap" listenin sonuna alındı ✅.
+
+### 18: Node.js sunucusu 🔨 (2026-12-25)
+Uygulama → `fetch` → Express sunucusu (`server/`) → sunucudaki SQLite (kullanıcı kararı). Çalıştırma: `server` klasöründe `npm start`, port 3000.
+- **18A:** ✅ `server/index.js`: `GET /` "Ritim sunucusu çalışıyor" cevabı veriyor (istekle denendi).
+- **18B:** Sunucuda veritabanı ve `kullanicilar` tablosu.
+- **18C:** `POST /kayit` ve `POST /giris` (bcrypt, JWT).
+- **18D:** Login ve Register sayfalarını sunucuya bağlama.
+- **18E:** Dersler, görevler, kitaplar, istatistik; tek tek.
 
 ## Sıradakiler 📋
 - **7D planı:**
@@ -219,6 +227,6 @@ Ana sayfadaki Çalışma kartı artık `FocusTimerScreen.js`'e (`FocusTimer`) gi
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- 👈 **DÖNÜNCE BURADAN BAŞLA:** 17G'nin kalanı (ana sayfada hedefin yanında ders adı), sonra 17H: bugünün derslerini seçme. Sıradaki göç **sürüm 6**.
+- 👈 **DÖNÜNCE BURADAN BAŞLA:** 18B: sunucuda veritabanı ve `kullanicilar` tablosu. 17H (bugünün derslerini seçme) sonraya kaldı. Telefonda sıradaki göç **sürüm 6**.
 - **Emülatörde denenmemiş (15):** 6. sınıfla kayıt → hazır dersler → ekle, "Değiştir", kitap sonucu gizleme.
 - Sonrası için öneriler: hatırlatma bildirimi, seri (2026-12-24: kullanıcı şimdilik istemedi).

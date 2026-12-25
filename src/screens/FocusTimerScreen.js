@@ -101,6 +101,7 @@ export default function FocusTimerScreen({ navigation }) {
     }, [calisiyor]);/*çalışıyor her değiştiğinde çalışır */
     useEffect(() => {
         if (!seciliDers) return;
+        setMesaj('');
         gorevleriYukle(seciliDers.id);
     }, [seciliDers]);
     const kilitli = calisiyor || gecenSaniye > 0;
@@ -244,7 +245,7 @@ const styles = StyleSheet.create({
         borderRadius: 28,
         paddingVertical: 16,
         paddingHorizontal: 24,
-        justifyContent: 'center'
+        alignItems: 'center'
     },
     yuvarlakButon:
     {

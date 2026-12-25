@@ -158,8 +158,30 @@ export default function StudyScreen({ navigation }) {
                         <Text style={styles.title}>Çalışma</Text>
                         <Text style={styles.sectionTitle}>BUGÜNKÜ HEDEFİN</Text>
                         <View style={styles.row}>
-                            <TextInput style={[styles.input, { flex: 1 }]} placeholder="Dakika" value={hedefDakika} onChangeText={setHedefDakika} keyboardType='number-pad'></TextInput>
-                            <TextInput style={[styles.input, { flex: 1 }]} placeholder="Sayfa" value={hedefSayfa} onChangeText={setHedefSayfa} keyboardType='number-pad'></TextInput>
+                            <View style={{ flex: 1 }}>
+                    
+                                <Text style={styles.label}>Çalışma (dakika)</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Örn. 60"
+                                    placeholderTextColor="grey"
+                                    value={hedefDakika}
+                                    onChangeText={setHedefDakika}
+                                    keyboardType="number-pad"
+                                />
+                            </View>
+                            <View style={{ flex: 1 }}>
+                                <Text style={styles.label}>Okuma (sayfa)</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Örn. 20"
+                                    placeholderTextColor="grey"
+                                    value={hedefSayfa}
+                                    onChangeText={setHedefSayfa}
+                                    keyboardType="number-pad"
+                                />
+                            </View>
+                        
                         </View>
                         {hedefMesaj !== '' && <Text style={styles.mesaj}>{hedefMesaj}</Text>}
                         <Pressable style={styles.button} onPress={hedefiKaydet}>
@@ -337,6 +359,10 @@ const styles = StyleSheet.create({
     mesaj: {
         marginTop: 12,
         color: '#4F46E5',
+    },
+    label: {
+        color: 'grey',
+        marginTop: 4,
     },
     cip: {
         backgroundColor: '#EEF2FF',
