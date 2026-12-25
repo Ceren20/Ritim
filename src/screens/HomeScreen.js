@@ -219,7 +219,7 @@ export default function HomeScreen({ route, navigation }) {
                 </View>
                 <Text style={styles.navArrow}>→</Text>
             </Pressable>
-            <Pressable style={[styles.navCard, { backgroundColor: '#059669' }]} onPress={() => navigation.navigate('Study')}>
+            <Pressable style={[styles.navCard, { backgroundColor: '#059669' }]} onPress={() => navigation.navigate('FocusTimer')}>
 
                 <Text style={styles.navIcon}>🎯</Text>
                 <View style={styles.navTextBox}>

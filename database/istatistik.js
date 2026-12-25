@@ -48,3 +48,4 @@ export async function tamamlananHedefSayisi(db) {
     );
     return sonuc.adet;
 }   
+

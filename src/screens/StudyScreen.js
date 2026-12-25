@@ -265,11 +265,12 @@ export default function StudyScreen({ navigation }) {
                     </Pressable>
                 )}
                 ListEmptyComponent={<Text>Henüz ders eklemedin.</Text>}
+                ListFooterComponent={
+                    <Pressable style={styles.button} onPress={cikisYap}>
+                        <Text style={styles.buttonText}>Çıkış Yap</Text>
+                    </Pressable>
+                }
             />
-            <Pressable style={[styles.button, { marginTop: 'auto' }]} onPress={cikisYap}>
-                <Text style={styles.buttonText}>Çıkış Yap</Text>
-            </Pressable>
-
         </View >
 
     );

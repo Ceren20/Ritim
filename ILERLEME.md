@@ -198,6 +198,20 @@ Kullanıcı kaydolurken sınıfını ya da sınavını seçiyor (isteğe bağlı
 - **16C:** `View` ile çubuk grafikler: sayfa mor, dakika yeşil. Emülatörde görüldü.
 - **16D:** Biten kitap ve tamamlanan hedef kartları. Biten kitap emülatörde görüldü; hedef sayısının sorgusu denendi, ekranda son kez bakılacak.
 
+### 17: Yeni Çalışma sayfası: odak sayacı 🔨 (2026-12-24)
+Ana sayfadaki Çalışma kartı artık `FocusTimerScreen.js`'e (`FocusTimer`) gidiyor. Eski `StudyScreen.js` duruyor; "+ Ders" ile açılıyor
+(ders ekleme, hazır liste, hedef). Tasarım: ders düğmeleri, daire içinde süre, 25/45/60/Serbest, ↻ Başlat/Durdur ✓.
+- **17A:** ✅ Ders düğmeleri, daire, süre seçimi. Emülatörde görüldü.
+- **17B:** ✅ Başlat/Durdur, saniyelerin akması (`Date.now()` farkı ile), ↻ sıfırla. Akış ve durdurma emülatörde görüldü.
+- **17C:** ✅ ✓ ile derse kaydetme (`calismaEkle`), butonların altında `mesaj` yazısı. Kayıt ana sayfadaki dakikada görüldü (2026-12-25).
+- **17D:** ✅ Süre başlayınca ders ve süre düğmeleri kilitli (`kilitli`). Kod okundu, ekranda ayrıca görülmedi.
+- **17E:** ✅ Süre 00:00 olunca sayaç duruyor, "Süre doldu! ✓ ile kaydet" yazıyor. Kod okundu, ekranda ayrıca görülmedi.
+- **17F:** ❌ İptal: "Bu hafta" toplamı eklenmeyecek, son 7 gün zaten İstatistik sayfasında (kullanıcı kararı, 2026-12-25).
+- **17G:** Derse görev ekleme ("test çöz", "konu çalış"): `yapilacaklar` tablosuna `ders_id` sütunu, göç **sürüm 5**. Ana sayfada da görünsün.
+- **17H:** Bugün çalışılacak dersleri seçme; düğmelerde yalnızca onlar görünsün.
+- **17I:** Eski sayfadaki hedef kutularına başlık: "Çalışma (dakika)", "Okuma (sayfa)".
+- Ayrıca: Çalışma sayfasında (Study) "Çıkış Yap" listenin sonuna alındı ✅.
+
 ## Sıradakiler 📋
 - **7D planı:**
   - Öğrenci türü seçimi: okul öğrencisi (sınıf 5-12, lisede okul türü) veya sınav hazırlık (LGS, YKS: TYT/AYT).
@@ -205,5 +219,6 @@ Kullanıcı kaydolurken sınıfını ya da sınavını seçiyor (isteğe bağlı
   - Seçime göre ders listesi uygulamanın içindeki `src/veri/dersListesi.js` dosyasından gelir (API yok).
     Dersler işaretli gelir, öğrenci kaldırıp kendi dersini ekleyebilir. Liste MEB haftalık ders çizelgelerine ve
     ÖSYM/MEB sınav konularına bakılarak doldurulacak, uydurulmayacak.
-- 👈 **DÖNÜNCE BURADAN BAŞLA:** 15'i emülatörde dene (6. sınıfla kayıt → hazır dersler → ekle, "Değiştir", kitap sonucu gizleme); sonra sıradaki özelliği seç (seri, kronometre).
-- Sonrası için öneriler: seri, kronometre, hatırlatma bildirimi.
+- 👈 **DÖNÜNCE BURADAN BAŞLA:** 17G: derse görev ekleme (`yapilacaklar.ders_id`, göç sürüm 5).
+- **Emülatörde denenmemiş (15):** 6. sınıfla kayıt → hazır dersler → ekle, "Değiştir", kitap sonucu gizleme.
+- Sonrası için öneriler: hatırlatma bildirimi, seri (2026-12-24: kullanıcı şimdilik istemedi).
